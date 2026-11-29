@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cổng Nhà Phát Triển (admin.html) — Tiệm Váy Cưới Mây Hồng</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<style>
+  :root {
+    --ink: #3B2330;
+    --rose: #D64B82;
+    --rose-dark: #A62B5C;
+    --border: #EED4DF;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: linear-gradient(180deg, #FFF7FA 0%, #FAF0F5 100%);
+    color: var(--ink);
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    min-height: 100vh;
+  }
+  .font-display { font-family: 'Baloo 2', cursive, sans-serif; }
+  .card {
+    background: #FFFFFF;
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    box-shadow: 0 8px 24px rgba(166, 43, 92, 0.06);
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #E25B91 0%, #C93A73 100%);
+    color: #fff;
+    border: 2px solid #9A1E50;
+    box-shadow: 0 3px 0 #9A1E50;
+    transition: transform 0.1s ease, filter 0.12s ease;
+  }
+  .btn-primary:hover { filter: brightness(1.05); transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(2px); box-shadow: 0 1px 0 #9A1E50; }
+  .btn-soft {
+    background: #FFF0F5;
+    color: #A62B5C;
+    border: 2px solid #F0C4D6;
+    transition: background 0.15s ease;
+  }
+  .btn-soft:hover { background: #FFE2ED; }
+  .tab-btn {
+    border: 2px solid transparent;
+    color: #7A5C6B;
+  }
+  .tab-btn.active {
+    background: #FFE8F1;
+    color: #A62B5C;
+    border-color: #EFAFC9;
+  }
+  .field-input {
+    width: 100%;
+    border: 2px solid #EED4DF;
+    border-radius: 12px;
+    padding: 8px 11px;
+    font-size: 13px;
+    color: #3B2330;
+    background: #FFFDFE;
+    outline: none;
+  }
+  .field-input:focus { border-color: #D64B82; background: #FFFFFF; }
+</style>
+</head>
+<body class="p-3 sm:p-5">
+
+<div id="devPinGate" class="fixed inset-0 z-50 bg-[#3B2330]/75 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="card p-6 max-w-xs w-full text-center space-y-3">
+    <div class="text-3xl">🔐</div>
+    <h2 class="font-display font-extrabold text-xl text-[#3B2330]">Cổng Nhà Phát Triển</h2>
+    <p class="text-xs text-[#7A5C6B]">Nhập mã PIN quản trị (mặc định: <strong>2026</strong>)</p>
+    <input id="devPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="Nhập mã PIN..." class="field-input text-center font-bold tracking-widest text-base">
+    <p id="devPinErr" class="hidden text-xs font-bold text-[#C62828]">Mã PIN chưa đúng, thử lại nhé!</p>
+    <button id="btnUnlockDev" type="button" class="btn-primary w-full rounded-xl py-2 font-display font-bold text-sm cursor-pointer">Mở khóa trang quản trị</button>
+    <a href="./index.html" class="block text-xs font-bold text-[#A62B5C] underline pt-1">← Quay lại trang chơi game</a>
+  </div>
+</div>
+
+
+<div class="max-w-5xl mx-auto flex flex-col gap-4">
+
+  <!-- TOP DEV HEADER -->
+  <header class="card px-4 py-3.5 sm:px-5 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="w-11 h-11 rounded-2xl bg-[#FFE8F1] border-2 border-[#EFAFC9] flex items-center justify-center text-2xl">🛠️</div>
+      <div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <h1 class="font-display font-extrabold text-xl text-[#3B2330] leading-tight">Cổng Nhà Phát Triển · Tiệm Váy Cưới Mây Hồng</h1>
+          <span id="versionBadge" class="bg-[#F4EEFF] text-[#5E35B1] border border-[#D8C5FA] text-xs font-bold px-2.5 py-0.5 rounded-full">v1.0.0</span>
+        </div>
+        <p class="text-xs text-[#7A5C6B]">Chỉnh sửa chỉ số, thêm váy cưới, thay ảnh tách nền tự động và xuất bản cập nhật cho người chơi</p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <label class="btn-soft rounded-xl px-3 py-2 text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 relative overflow-hidden">
+        <span>📂 Nhập JSON</span>
+        <input id="inputImportJson" type="file" accept=".json,application/json" class="absolute inset-0 opacity-0 cursor-pointer">
+      </label>
+      <button id="btnSaveDraft" type="button" class="btn-soft rounded-xl px-3 py-2 text-xs font-bold cursor-pointer">💾 Lưu nháp</button>
+      <button id="btnExportConfig" type="button" class="btn-primary rounded-xl px-4 py-2 font-display font-bold text-sm cursor-pointer">📦 Xuất bản cập nhật (.json)</button>
+    </div>
+  </header>
+
+  <!-- NAVIGATION TABS -->
+  <nav class="card p-1.5 grid grid-cols-2 sm:grid-cols-4 gap-1.5" aria-label="Tab quản trị">
+    <button type="button" data-tab="balance" class="tab-btn active rounded-xl py-2 px-3 font-display font-bold text-sm cursor-pointer">⚙️ Cân Bằng &amp; Giá</button>
+    <button type="button" data-tab="dresses" class="tab-btn rounded-xl py-2 px-3 font-display font-bold text-sm cursor-pointer">👗 Kho Váy Cưới</button>
+    <button type="button" data-tab="assets" class="tab-btn rounded-xl py-2 px-3 font-display font-bold text-sm cursor-pointer">🖼️ Thay Ảnh &amp; Tách Nền</button>
+    <button type="button" data-tab="story" class="tab-btn rounded-xl py-2 px-3 font-display font-bold text-sm cursor-pointer">📖 Cốt Truyện &amp; Phiên Bản</button>
+  </nav>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 bg-[#3B2330] text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-full shadow-xl z-50 pointer-events-none whitespace-nowrap"></div>
+
+  <!-- TAB 1: ECONOMY & PACING -->
+  <section id="tab-balance" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+    <div class="lg:col-span-7 card p-4 sm:p-5 space-y-4">
+      <h2 class="font-display font-extrabold text-lg text-[#A62B5C]">Nhịp độ khách hàng &amp; Kinh tế khởi đầu</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-[#5D4355] mb-1">Xu khởi đầu Ngày 1</label>
+          <input id="cfgStartCoins" type="number" min="0" step="10" class="field-input">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-[#5D4355] mb-1">Thời lượng mỗi ca (giây)</label>
+          <input id="cfgShiftSec" type="number" min="30" max="300" step="10" class="field-input">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-[#5D4355] mb-1">Số khách Ngày 1 (ít khách)</label>
+          <input id="cfgDay1Guests" type="number" min="1" max="15" class="field-input">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-[#5D4355] mb-1">Khách tăng thêm mỗi ngày từ Ngày 2</label>
+          <input id="cfgGuestStep" type="number" min="1" max="6" class="field-input">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-[#5D4355] mb-1">Hệ số thưởng Khách Cặp Đôi (x)</label>
+          <input id="cfgCoupleMult" type="number" min="1" max="5" step="0.1" class="field-input">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-[#5D4355] mb-1">Thưởng Combo Trọn Bộ (%)</label>
+          <input id="cfgSetBonus" type="number" min="0" max="100" step="5" class="field-input">
+        </div>
+      </div>
+
+      <h3 class="font-display font-bold text-base text-[#1B498A] pt-2 border-t border-[#F2D7E2]">Giá mở khóa 3 bục người mẫu &amp; 3 cấp sửa tiệm (Xu)</h3>
+      <div class="grid grid-cols-3 gap-2.5">
+        <div>
+          <label class="block text-[11px] font-bold text-[#5D4355] mb-1">Mở Bục 2</label>
+          <input id="cfgPod2" type="number" min="0" step="10" class="field-input">
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-[#5D4355] mb-1">Mở Bục 3</label>
+          <input id="cfgPod3" type="number" min="0" step="10" class="field-input">
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-[#5D4355] mb-1">Mở Bục 4</label>
+          <input id="cfgPod4" type="number" min="0" step="10" class="field-input">
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-[#5D4355] mb-1">Sửa Tiệm Cấp 2</label>
+          <input id="cfgLv2" type="number" min="0" step="10" class="field-input">
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-[#5D4355] mb-1">Tiệm Cấp 3</label>
+          <input id="cfgLv3" type="number" min="0" step="10" class="field-input">
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-[#5D4355] mb-1">Nhà Mốt Cấp 4</label>
+          <input id="cfgLv4" type="number" min="0" step="10" class="field-input">
+        </div>
+      </div>
+    </div>
+
+    <div class="lg:col-span-5 card p-4 sm:p-5 flex flex-col justify-between gap-4 bg-[#FFFBFD]">
+      <div>
+        <h2 class="font-display font-extrabold text-lg text-[#1B498A]">📊 Mô phỏng nhanh tiến trình</h2>
+        <p class="text-xs text-[#7A5C6B] mt-0.5">Tự động tính theo các thông số bạn vừa chỉnh bên trái.</p>
+
+        <div class="mt-4 space-y-2.5">
+          <div class="rounded-2xl bg-[#FFF5F8] border border-[#F2D7E2] p-3 flex items-center justify-between">
+            <span class="text-xs font-bold text-[#5D4355]">Doanh thu dự kiến Ngày 1</span>
+            <span id="simDay1Rev" class="font-display font-extrabold text-lg text-[#A62B5C]">180 Xu</span>
+          </div>
+          <div class="rounded-2xl bg-[#FFF8EB] border border-[#F3D49B] p-3 flex items-center justify-between">
+            <span class="text-xs font-bold text-[#7A4800]">Tổng Xu sau hết Ngày 1</span>
+            <span id="simDay1Total" class="font-display font-extrabold text-lg text-[#7A4800]">230 Xu</span>
+          </div>
+          <div class="rounded-2xl bg-[#EEF5FF] border border-[#C6DCF7] p-3 flex items-center justify-between">
+            <span class="text-xs font-bold text-[#1B498A]">Đủ tiền sửa Cấp 2 ngay sau Ngày 1?</span>
+            <span id="simCanUpgrade" class="font-display font-extrabold text-sm text-[#2E7D32]">✅ Đủ</span>
+          </div>
+          <div class="rounded-2xl bg-[#F6F0FF] border border-[#DEC9FA] p-3 flex items-center justify-between">
+            <span class="text-xs font-bold text-[#5E35B1]">Số khách dự kiến Ngày 4</span>
+            <span id="simDay4Guests" class="font-display font-extrabold text-lg text-[#5E35B1]">10 khách</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-[#FFF2F6] border border-[#F0C4D6] p-3 text-xs text-[#6B4248] leading-relaxed">
+        <strong>Cách đẩy bản cập nhật cho người chơi:</strong> Sau khi chỉnh xong, bấm <strong>Xuất bản cập nhật (.json)</strong> ở góc trên để tải file <code>game-config.json</code> rồi ghi đè lên thư mục web của bạn.
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: DRESSES MANAGER -->
+  <section id="tab-dresses" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
+    <div class="lg:col-span-7 card p-4 sm:p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-display font-extrabold text-lg text-[#A62B5C]">Danh sách mẫu váy hiện có (<span id="dressCount">5</span>)</h2>
+        <span class="text-xs text-[#7A5C6B]">Sửa trực tiếp giá bán hoặc xóa mẫu phụ</span>
+      </div>
+      <div id="dressAdminList" class="space-y-2.5"></div>
+    </div>
+
+    <div class="lg:col-span-5 card p-4 sm:p-5 space-y-3">
+      <h2 class="font-display font-extrabold text-lg text-[#1B498A]">➕ Thêm Mẫu Váy Cưới Mới</h2>
+      <div>
+        <label class="block text-xs font-bold text-[#5D4355] mb-1">Tên mẫu váy mới</label>
+        <input id="newDressName" type="text" placeholder="Ví dụ: Váy Ren Hoa Lan Mùa Thu" class="field-input">
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-xs font-bold text-[#5D4355] mb-1">Phong cách</label>
+          <select id="newDressStyle" class="field-input">
+            <option value="Thanh lịch">Thanh lịch</option>
+            <option value="Công chúa">Dễ thương / Công chúa</option>
+            <option value="Bãi biển">Bãi biển / Nhẹ nhàng</option>
+            <option value="Hoàng gia">Quý phái / Hoàng gia</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-[#5D4355] mb-1">Hạng sao</label>
+          <select id="newDressStars" class="field-input">
+            <option value="1">1★</option>
+            <option value="2">2★</option>
+            <option value="3" selected>3★</option>
+            <option value="4">4★</option>
+            <option value="5">5★</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-[#5D4355] mb-1">Giá mở khóa (Xu)</label>
+          <input id="newDressCost" type="number" value="280" min="0" step="10" class="field-input">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-[#5D4355] mb-1">Thu mỗi đơn (Xu)</label>
+          <input id="newDressPay" type="number" value="145" min="10" step="5" class="field-input">
+        </div>
+      </div>
+      <button id="btnAddDress" type="button" class="btn-primary w-full rounded-xl py-2.5 font-display font-bold text-sm cursor-pointer">✨ Thêm Váy Vào Kho Game</button>
+    </div>
+  </section>
+
+  <!-- TAB 3: IMAGE ASSET SWAPPER + AUTO BG REMOVER -->
+  <section id="tab-assets" class="hidden card p-4 sm:p-5 space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h2 class="font-display font-extrabold text-lg text-[#A62B5C]">🖼️ Thay Ảnh Nhân Vật &amp; Bối Cảnh (Tự Tách Nền Kem)</h2>
+        <p class="text-xs text-[#7A5C6B]">Chọn ảnh từ điện thoại/máy tính — công cụ sẽ tự tách nền kem thành PNG trong suốt và hiện ảnh xem trước ngay bên dưới.</p>
+      </div>
+      <div class="flex items-center gap-2 text-xs font-bold text-[#5D4355]">
+        <span>Độ nhạy tách nền:</span>
+        <input id="bgTolerance" type="range" min="15" max="60" value="34" class="w-24 accent-[#D64B82]">
+        <span id="bgTolVal">34</span>
+      </div>
+    </div>
+
+    <div id="assetSlotsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+  </section>
+
+  <!-- TAB 4: INTRO STORY & VERSION NOTES -->
+  <section id="tab-story" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
+    <div class="lg:col-span-8 card p-4 sm:p-5 space-y-3">
+      <h2 class="font-display font-extrabold text-lg text-[#A62B5C]">📖 Chỉnh Sửa 5 Khung Hội Thoại Mở Đầu (Intro)</h2>
+      <div id="storyEditorList" class="space-y-3"></div>
+    </div>
+
+    <div class="lg:col-span-4 card p-4 sm:p-5 space-y-3">
+      <h2 class="font-display font-extrabold text-lg text-[#1B498A]">🏷️ Thông Tin Bản Cập Nhật</h2>
+      <div>
+        <label class="block text-xs font-bold text-[#5D4355] mb-1">Số phiên bản</label>
+        <input id="cfgVersion" type="text" class="field-input">
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-[#5D4355] mb-1">Ghi chú cập nhật (Changelog)</label>
+        <textarea id="cfgNotes" rows="4" class="field-input"></textarea>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-[#5D4355] mb-1">Mã PIN quản trị (dùng khi đưa lên web)</label>
+        <input id="cfgPin" type="text" maxlength="8" class="field-input">
+      </div>
+      <button id="btnResetDefault" type="button" class="btn-soft w-full rounded-xl py-2 text-xs font-bold cursor-pointer">🔄 Khôi phục cấu hình mặc định</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  const DRAFT_KEY = 'may_hong_dev_admin_draft_v1';
+
+  const DEFAULT_CONFIG = {
+    version: 'v2.0.0',
+    pin: '2026',
+    notes: 'Bản phát hành đầu tiên: Cốt truyện 5 khung, Ngày 1 rách nát, 10 nhân viên, 10 khách lẻ + 5 cặp đôi và 4 bộ váy cưới.',
+    balance: {
+      startCoins: 120,
+      shiftSec: 65,
+      day1Guests: 4,
+      guestStep: 2,
+      coupleMult: 2.0,
+      setBonus: 25,
+      podiumCosts: [0, 80, 180, 320],
+      shopLevelCosts: [0, 90, 220, 420]
+    },
+    dresses: [
+      { id: 'd0', name: 'Váy trắng 1★ đơn giản', style: 'Giản dị', stars: 1, cost: 0, pay: 75 },
+      { id: 'd1', name: 'Váy Bliss Hoa Nổi', style: 'Thanh lịch', stars: 2, cost: 90, pay: 145 },
+      { id: 'd2', name: 'Váy Công Chúa Mây Hồng', style: 'Công chúa', stars: 3, cost: 160, pay: 230 },
+      { id: 'd3', name: 'Váy Voan Gió Biển', style: 'Bãi biển', stars: 3, cost: 180, pay: 250 },
+      { id: 'd4', name: 'Váy Nữ Hoàng Ánh Kim', style: 'Hoàng gia', stars: 5, cost: 360, pay: 480 }
+    ],
+    story: [
+      { step: 1, emotion: 'thinking',  text: 'Cuối cùng mình cũng cầm trên tay chìa khóa tiệm váy cưới cũ của bà ngoại rồi… Nhưng nơi này đúng là đã xuống cấp nhiều quá.' },
+      { step: 2, emotion: 'surprised', text: 'Ôi trời, tường bong tróc hết cả, chỉ còn đúng một phòng thay đồ dùng được và 1 chiếc váy cưới trắng 1★ đơn giản nhất trên bục gỗ cũ!' },
+      { step: 3, emotion: 'happy',     text: 'Không sao cả! Chỉ cần chiếc váy này còn sạch đẹp và mình còn thước dây trong tay, Tiệm Mây Hồng chắc chắn sẽ sống lại từ hôm nay.' },
+      { step: 4, emotion: 'proud',     text: 'Mình sẽ gom góp từng đồng xu để sửa sang tiệm, mở đủ 4 bục trưng bày, tuyển 10 nhân viên và tiến tới Tuần Lễ Thời Trang Váy Cưới!' },
+      { step: 5, emotion: 'happy',     text: 'A, tiếng chuông cửa vang lên rồi kìa! Hít một hơi thật sâu nào — chính thức mở cửa Ngày 1 thôi!' }
+    ],
+    assets: {}
+  };
+
+  const ASSET_SLOTS = [
+    { key: 'solo_10',   title: 'Ảnh 10 Khách Lẻ (2×5)',   removeBg: true,  desc: 'Lưới 2 hàng × 5 cột, tự tách nền kem' },
+    { key: 'couples_5', title: 'Ảnh 5 Cặp Đôi',           removeBg: true,  desc: '3 cặp hàng trên, 2 cặp hàng dưới' },
+    { key: 'staff_10',  title: 'Ảnh 10 Nhân Viên (2×5)',  removeBg: true,  desc: '2 thu ngân, 2 phục vụ, 6 người mẫu' },
+    { key: 'owner_exp', title: '4 Biểu Cảm Cô Chủ (2×2)', removeBg: true,  desc: 'Vui, Ngạc nhiên, Suy nghĩ, Tự hào' },
+    { key: 'intro_4',   title: '4 Khung Truyện Intro',    removeBg: false, desc: 'Giữ nguyên nền tranh cốt truyện 2×2' },
+    { key: 'catwalk',   title: 'Nền Sân Khấu Catwalk',    removeBg: false, desc: 'Ảnh nền sân khấu đêm diễn 16:9' }
+  ];
+
+  let config = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+  const toastEl = document.getElementById('toast');
+  let toastTid = null;
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.remove('hidden');
+    clearTimeout(toastTid);
+    toastTid = setTimeout(() => toastEl.classList.add('hidden'), 2400);
+  }
+
+  function loadDraft() {
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.balance && Array.isArray(parsed.dresses)) {
+        config = Object.assign(JSON.parse(JSON.stringify(DEFAULT_CONFIG)), parsed);
+      }
+    } catch (e) {}
+  }
+
+  function saveDraft() {
+    try {
+      // Save lightweight draft without huge base64 strings if storage is tight
+      const light = Object.assign({}, config, { assets: {} });
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(light));
+      showToast('💾 Đã lưu nháp cấu hình thành công!');
+    } catch (e) {
+      showToast('Đã giữ cấu hình trong bộ nhớ phiên hiện tại.');
+    }
+  }
+
+  // Tab Switching
+  function switchTab(name) {
+    ['balance', 'dresses', 'assets', 'story'].forEach(t => {
+      document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+      document.querySelector('[data-tab="' + t + '"]').classList.toggle('active', t === name);
+    });
+  }
+
+  // TAB 1: BALANCE
+  function bindBalanceFields() {
+    const b = config.balance;
+    document.getElementById('cfgStartCoins').value = b.startCoins;
+    document.getElementById('cfgShiftSec').value = b.shiftSec;
+    document.getElementById('cfgDay1Guests').value = b.day1Guests;
+    document.getElementById('cfgGuestStep').value = b.guestStep;
+    document.getElementById('cfgCoupleMult').value = b.coupleMult;
+    document.getElementById('cfgSetBonus').value = b.setBonus;
+    document.getElementById('cfgPod2').value = b.podiumCosts[1];
+    document.getElementById('cfgPod3').value = b.podiumCosts[2];
+    document.getElementById('cfgPod4').value = b.podiumCosts[3];
+    document.getElementById('cfgLv2').value = b.shopLevelCosts[1];
+    document.getElementById('cfgLv3').value = b.shopLevelCosts[2];
+    document.getElementById('cfgLv4').value = b.shopLevelCosts[3];
+    updateSimulation();
+  }
+
+  function readBalanceFields() {
+    const b = config.balance;
+    b.startCoins = Number(document.getElementById('cfgStartCoins').value) || 0;
+    b.shiftSec = Number(document.getElementById('cfgShiftSec').value) || 90;
+    b.day1Guests = Number(document.getElementById('cfgDay1Guests').value) || 4;
+    b.guestStep = Number(document.getElementById('cfgGuestStep').value) || 2;
+    b.coupleMult = Number(document.getElementById('cfgCoupleMult').value) || 2;
+    b.setBonus = Number(document.getElementById('cfgSetBonus').value) || 25;
+    b.podiumCosts[1] = Number(document.getElementById('cfgPod2').value) || 140;
+    b.podiumCosts[2] = Number(document.getElementById('cfgPod3').value) || 320;
+    b.podiumCosts[3] = Number(document.getElementById('cfgPod4').value) || 580;
+    b.shopLevelCosts[1] = Number(document.getElementById('cfgLv2').value) || 150;
+    b.shopLevelCosts[2] = Number(document.getElementById('cfgLv3').value) || 360;
+    b.shopLevelCosts[3] = Number(document.getElementById('cfgLv4').value) || 720;
+    updateSimulation();
+  }
+
+  function updateSimulation() {
+    const b = config.balance;
+    const basePay = config.dresses[0] ? config.dresses[0].pay : 45;
+    const rev1 = b.day1Guests * basePay;
+    const total1 = b.startCoins + rev1;
+    const day4Guests = b.day1Guests + b.guestStep * 3;
+
+    document.getElementById('simDay1Rev').textContent = rev1.toLocaleString('vi-VN') + ' Xu';
+    document.getElementById('simDay1Total').textContent = total1.toLocaleString('vi-VN') + ' Xu';
+    const canUp = total1 >= b.shopLevelCosts[1];
+    const elCan = document.getElementById('simCanUpgrade');
+    elCan.textContent = canUp ? '✅ Đủ nâng Cấp 2 ngay' : '⏳ Cần sang Ngày 2';
+    elCan.className = 'font-display font-extrabold text-sm ' + (canUp ? 'text-[#2E7D32]' : 'text-[#B26A00]');
+    document.getElementById('simDay4Guests').textContent = day4Guests + ' khách / ca';
+  }
+
+  // TAB 2: DRESSES
+  function renderDressesAdmin() {
+    document.getElementById('dressCount').textContent = String(config.dresses.length);
+    const list = document.getElementById('dressAdminList');
+    list.innerHTML = '';
+
+    config.dresses.forEach((d, idx) => {
+      const row = document.createElement('div');
+      row.className = 'rounded-2xl border-2 border-[#EED4DF] bg-[#FFFDFE] p-3 flex flex-wrap items-center justify-between gap-2';
+      row.innerHTML =
+        '<div class="min-w-0 flex-1">' +
+          '<div class="font-display font-bold text-sm text-[#3B2330]">' + d.name + ' <span class="text-[#7A4800] text-xs">' + '★'.repeat(d.stars) + '</span></div>' +
+          '<div class="text-xs text-[#7A5C6B]">Phong cách: <strong>' + d.style + '</strong> · Mở khóa: <strong>' + d.cost + ' Xu</strong> · Thu: <strong>' + d.pay + ' Xu</strong></div>' +
+        '</div>';
+
+      const controls = document.createElement('div');
+      controls.className = 'flex items-center gap-1.5';
+
+      const payInput = document.createElement('input');
+      payInput.type = 'number';
+      payInput.value = d.pay;
+      payInput.min = 10;
+      payInput.step = 5;
+      payInput.title = 'Sửa doanh thu mỗi đơn (Xu)';
+      payInput.className = 'field-input !w-20 !py-1 text-center font-bold';
+      payInput.addEventListener('change', () => {
+        d.pay = Math.max(10, Number(payInput.value) || 45);
+        renderDressesAdmin();
+        updateSimulation();
+        showToast('Đã cập nhật doanh thu "' + d.name + '" thành ' + d.pay + ' Xu');
+      });
+      controls.appendChild(payInput);
+
+      if (idx > 0) {
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'btn-soft rounded-xl px-2.5 py-1 text-xs font-bold cursor-pointer';
+        del.textContent = 'Xóa';
+        del.addEventListener('click', () => {
+          config.dresses.splice(idx, 1);
+          renderDressesAdmin();
+          showToast('Đã xóa mẫu váy "' + d.name + '"');
+        });
+        controls.appendChild(del);
+      }
+
+      row.appendChild(controls);
+      list.appendChild(row);
+    });
+  }
+
+  // TAB 3: ASSET SWAPPER WITH REAL CANVAS FLOOD-FILL BG REMOVAL
+  function removeCreamBgOnCanvas(img, tol) {
+    const maxW = 800;
+    const scale = img.naturalWidth > maxW ? (maxW / img.naturalWidth) : 1;
+    const w = Math.max(1, Math.round(img.naturalWidth * scale));
+    const h = Math.max(1, Math.round(img.naturalHeight * scale));
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const ctx = c.getContext('2d');
+    ctx.drawImage(img, 0, 0, w, h);
+
+    const imgData = ctx.getImageData(0, 0, w, h);
+    const data = imgData.data;
+
+    // Sample top-left corner color
+    const bgR = data[0], bgG = data[1], bgB = data[2];
+    const visited = new Uint8Array(w * h);
+    const queue = [];
+
+    const match = (i4) => {
+      const dr = Math.abs(data[i4] - bgR);
+      const dg = Math.abs(data[i4+1] - bgG);
+      const db = Math.abs(data[i4+2] - bgB);
+      return (dr + dg + db) <= tol * 3 && Math.max(dr, dg, db) <= tol + 10;
+    };
+
+    for (let x = 0; x < w; x++) {
+      [0, h - 1].forEach(y => {
+        const idx = y * w + x;
+        if (!visited[idx] && match(idx * 4)) { visited[idx] = 1; queue.push(idx); }
+      });
+    }
+    for (let y = 0; y < h; y++) {
+      [0, w - 1].forEach(x => {
+        const idx = y * w + x;
+        if (!visited[idx] && match(idx * 4)) { visited[idx] = 1; queue.push(idx); }
+      });
+    }
+
+    let head = 0;
+    while (head < queue.length) {
+      const idx = queue[head++];
+      data[idx * 4 + 3] = 0;
+      const x = idx % w;
+      const y = (idx - x) / w;
+      const neighbors = [];
+      if (x + 1 < w) neighbors.push(idx + 1);
+      if (x - 1 >= 0) neighbors.push(idx - 1);
+      if (y + 1 < h) neighbors.push(idx + w);
+      if (y - 1 >= 0) neighbors.push(idx - w);
+      for (let k = 0; k < neighbors.length; k++) {
+        const n = neighbors[k];
+        if (!visited[n] && match(n * 4)) {
+          visited[n] = 1;
+          queue.push(n);
+        }
+      }
+    }
+    ctx.putImageData(imgData, 0, 0);
+    return c.toDataURL('image/png');
+  }
+
+  function renderAssetsTab() {
+    const grid = document.getElementById('assetSlotsGrid');
+    grid.innerHTML = '';
+
+    ASSET_SLOTS.forEach(slot => {
+      const hasImg = !!config.assets[slot.key];
+      const card = document.createElement('div');
+      card.className = 'rounded-2xl border-2 border-[#EED4DF] bg-[#FFFDFE] p-3 flex flex-col gap-2';
+
+      const prevBox = document.createElement('div');
+      prevBox.className = 'h-32 rounded-xl border border-dashed border-[#D8A9B9] flex items-center justify-center overflow-hidden bg-[repeating-conic-gradient(#F8EDF1_0%_25%,#FFFFFF_0%_50%)_50%/16px_16px]';
+      if (hasImg) {
+        const im = document.createElement('img');
+        im.src = config.assets[slot.key];
+        im.alt = slot.title;
+        im.className = 'max-h-full max-w-full object-contain';
+        prevBox.appendChild(im);
+      } else {
+        prevBox.innerHTML = '<span class="text-xs font-semibold text-[#8A6770] px-3 text-center">Đang dùng ảnh mặc định của game</span>';
+      }
+
+      const info = document.createElement('div');
+      info.innerHTML =
+        '<div class="font-display font-bold text-sm text-[#3B2330]">' + slot.title + '</div>' +
+        '<div class="text-[11px] text-[#7A5C6B]">' + slot.desc + '</div>';
+
+      const actions = document.createElement('div');
+      actions.className = 'flex items-center gap-1.5 mt-auto pt-1';
+
+      const lbl = document.createElement('label');
+      lbl.className = 'btn-primary flex-1 rounded-xl py-1.5 text-center text-xs font-bold cursor-pointer relative overflow-hidden';
+      lbl.textContent = hasImg ? '🔄 Đổi ảnh khác' : '📤 Chọn ảnh từ máy';
+      const inp = document.createElement('input');
+      inp.type = 'file';
+      inp.accept = 'image/*';
+      inp.className = 'absolute inset-0 opacity-0 cursor-pointer';
+      inp.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const im = new Image();
+          im.onload = () => {
+            const tol = Number(document.getElementById('bgTolerance').value) || 34;
+            config.assets[slot.key] = slot.removeBg ? removeCreamBgOnCanvas(im, tol) : reader.result;
+            renderAssetsTab();
+            showToast('✅ Đã nạp' + (slot.removeBg ? ' & tách nền' : '') + ' cho "' + slot.title + '"!');
+          };
+          im.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+      lbl.appendChild(inp);
+      actions.appendChild(lbl);
+
+      if (hasImg) {
+        const clr = document.createElement('button');
+        clr.type = 'button';
+        clr.className = 'btn-soft rounded-xl px-2.5 py-1.5 text-xs font-bold cursor-pointer';
+        clr.textContent = 'Gỡ';
+        clr.addEventListener('click', () => {
+          delete config.assets[slot.key];
+          renderAssetsTab();
+          showToast('Đã khôi phục ảnh mặc định cho "' + slot.title + '"');
+        });
+        actions.appendChild(clr);
+      }
+
+      card.appendChild(prevBox);
+      card.appendChild(info);
+      card.appendChild(actions);
+      grid.appendChild(card);
+    });
+  }
+
+  // TAB 4: STORY & VERSION
+  function renderStoryTab() {
+    document.getElementById('cfgVersion').value = config.version;
+    document.getElementById('cfgNotes').value = config.notes;
+    document.getElementById('cfgPin').value = config.pin;
+    document.getElementById('versionBadge').textContent = config.version;
+
+    const list = document.getElementById('storyEditorList');
+    list.innerHTML = '';
+    config.story.forEach((s, idx) => {
+      const box = document.createElement('div');
+      box.className = 'rounded-2xl border-2 border-[#EED4DF] bg-[#FFFDFE] p-3 space-y-2';
+      const head = document.createElement('div');
+      head.className = 'flex items-center justify-between gap-2';
+      head.innerHTML = '<span class="font-display font-bold text-sm text-[#A62B5C]">Khung ' + (idx + 1) + '</span>';
+
+      const sel = document.createElement('select');
+      sel.className = 'field-input !w-40 !py-1 text-xs font-bold';
+      [
+        ['thinking', '🤔 Suy nghĩ'],
+        ['surprised', '😮 Ngạc nhiên'],
+        ['happy', '😊 Vui vẻ'],
+        ['proud', '✨ Tự hào']
+      ].forEach(([val, txt]) => {
+        const o = document.createElement('option');
+        o.value = val; o.textContent = txt;
+        if (s.emotion === val) o.selected = true;
+        sel.appendChild(o);
+      });
+      sel.addEventListener('change', () => { s.emotion = sel.value; });
+      head.appendChild(sel);
+
+      const ta = document.createElement('textarea');
+      ta.rows = 2;
+      ta.className = 'field-input';
+      ta.value = s.text;
+      ta.addEventListener('input', () => { s.text = ta.value; });
+
+      box.appendChild(head);
+      box.appendChild(ta);
+      list.appendChild(box);
+    });
+  }
+
+  // Export & Import JSON
+  function exportConfigJson() {
+    readBalanceFields();
+    config.version = document.getElementById('cfgVersion').value.trim() || 'v1.0.0';
+    config.notes = document.getElementById('cfgNotes').value.trim();
+    config.pin = document.getElementById('cfgPin').value.trim() || '2026';
+    document.getElementById('versionBadge').textContent = config.version;
+
+    const blob = new Blob([JSON.stringify(config, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'game-config.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('📦 Đã xuất file game-config.json (' + config.version + ')!');
+  }
+
+  // Event Wiring
+  document.querySelectorAll('[data-tab]').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+  });
+
+  ['cfgStartCoins','cfgShiftSec','cfgDay1Guests','cfgGuestStep','cfgCoupleMult','cfgSetBonus','cfgPod2','cfgPod3','cfgPod4','cfgLv2','cfgLv3','cfgLv4'].forEach(id => {
+    document.getElementById(id).addEventListener('input', readBalanceFields);
+  });
+
+  document.getElementById('btnAddDress').addEventListener('click', () => {
+    const name = document.getElementById('newDressName').value.trim();
+    if (!name) { showToast('Hãy nhập tên mẫu váy mới nhé!'); return; }
+    config.dresses.push({
+      id: 'd_' + Date.now(),
+      name,
+      style: document.getElementById('newDressStyle').value,
+      stars: Number(document.getElementById('newDressStars').value) || 3,
+      cost: Number(document.getElementById('newDressCost').value) || 200,
+      pay: Number(document.getElementById('newDressPay').value) || 120
+    });
+    document.getElementById('newDressName').value = '';
+    renderDressesAdmin();
+    showToast('✨ Đã thêm mẫu váy "' + name + '" vào kho game!');
+  });
+
+  document.getElementById('bgTolerance').addEventListener('input', (e) => {
+    document.getElementById('bgTolVal').textContent = e.target.value;
+  });
+
+  document.getElementById('btnSaveDraft').addEventListener('click', () => {
+    readBalanceFields();
+    saveDraft();
+  });
+
+  document.getElementById('btnExportConfig').addEventListener('click', exportConfigJson);
+
+  document.getElementById('inputImportJson').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        if (!parsed.balance || !Array.isArray(parsed.dresses)) throw new Error('Sai định dạng');
+        config = Object.assign(JSON.parse(JSON.stringify(DEFAULT_CONFIG)), parsed);
+        bindBalanceFields(); renderDressesAdmin(); renderAssetsTab(); renderStoryTab();
+        showToast('✅ Đã nạp cấu hình ' + (config.version || '') + ' thành công!');
+      } catch (err) {
+        showToast('File JSON không đúng cấu trúc game-config.json.');
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById('btnResetDefault').addEventListener('click', () => {
+    config = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+    try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+    bindBalanceFields(); renderDressesAdmin(); renderAssetsTab(); renderStoryTab();
+    showToast('🔄 Đã khôi phục cấu hình mặc định!');
+  });
+
+
+  function initPinGate() {
+    const gate = document.getElementById('devPinGate');
+    const inp = document.getElementById('devPinInput');
+    const err = document.getElementById('devPinErr');
+    const btn = document.getElementById('btnUnlockDev');
+    if (!gate) return;
+    const check = () => {
+      const expected = (config && config.pin) ? String(config.pin) : '2026';
+      if (inp.value.trim() === expected) { gate.classList.add('hidden'); err.classList.add('hidden'); }
+      else { err.classList.remove('hidden'); }
+    };
+    btn.addEventListener('click', check);
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') check(); });
+  }
+
+  window.onload = function() {
+    initPinGate();
+    loadDraft();
+    bindBalanceFields();
+    renderDressesAdmin();
+    renderAssetsTab();
+    renderStoryTab();
+  };
+})();
+</script>
+</body>
+</html>

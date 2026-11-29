@@ -1,0 +1,7 @@
+HƯỚNG DẪN TẠO 2 LINK MIỄN PHÍ — TIỆM VÁY CƯỚI MÂY HỒNG (BẢN v2.0.0)
+
+1. Giải nén file ZIP thành 1 thư mục gồm: index.html, admin.html, game-config.json.
+2. Tải cả thư mục lên Netlify Drop (https://app.netlify.com/drop) hoặc tải 3 file lên GitHub Pages.
+3. Hai đường link sau khi tải xong:
+   - Link Người Chơi:       https://<ten-trang>/
+   - Link Nhà Phát Triển:   https://<ten-trang>/admin.html (Mã PIN mặc định: 2026)
