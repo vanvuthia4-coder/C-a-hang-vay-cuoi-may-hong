@@ -1,0 +1,6 @@
+HƯỚNG DẪN CẬP NHẬT LÊN NETLIFY — TIỆM VÁY CƯỚI MÂY HỒNG (BẢN v4.0.0)
+
+1. Giải nén file ZIP thành 1 thư mục gồm: index.html, admin.html, game-config.json.
+2. Vào trang quản lý site trên https://app.netlify.com -> tab Deploys.
+3. Kéo thả (hoặc bấm browse to upload) cả thư mục vừa giải nén vào khung nét đứt để cập nhật lên đúng đường link cũ.
+4. Link Người Chơi: https://<ten-trang>/  |  Link Nhà Phát Triển: https://<ten-trang>/admin.html (PIN mặc định: 2026).

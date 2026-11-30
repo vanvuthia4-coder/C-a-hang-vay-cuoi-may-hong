@@ -1,7 +1,7 @@
 {
-  "version": "v2.0.0",
+  "version": "v4.0.0",
   "pin": "2026",
-  "notes": "Bản v2.0.0: Đổi toàn bộ tên người Việt, Chủ quán Minh Anh tự tiếp khách & thu tiền (có thể tự tiếp kể cả khi đã có nhân viên để nhận +15 Xu), cân bằng giá mở khóa nhanh mượt hơn.",
+  "notes": "Bản v4.0.0: Tích hợp trọn bộ 3 giao diện mới (Mặt tiền Nhấn để vào, Nội thất rách nát Ngày 1 thật, Phòng Phối Đồ tủ trượt dọc bên phải kèm 20 ảnh váy & phụ kiện tách nền thật từ 4 bộ sưu tập), trang Đăng nhập lưu tiến trình và cân bằng tỷ lệ 74px.",
   "balance": {
     "startCoins": 120,
     "shiftSec": 65,
