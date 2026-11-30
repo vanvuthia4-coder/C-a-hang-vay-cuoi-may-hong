@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đăng Nhập — Tiệm Váy Cưới Mây Hồng (v3)</title>
+  <style>
+    :root {
+      --bg-cream: #fbf4ef;
+      --card-bg: #fffdfb;
+      --ink: #4a3731;
+      --muted: #8b746c;
+      --rose: #e38b9e;
+      --rose-dark: #c96d82;
+      --border: #ecd9cf;
+      --accent-soft: #fdeef2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: radial-gradient(circle at top, #fff7f9 0%, var(--bg-cream) 70%);
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      padding: 28px 26px;
+      box-shadow: 0 14px 36px rgba(133, 86, 76, 0.09);
+    }
+    .badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--rose-dark);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h1 {
+      font-size: 22px;
+      margin-bottom: 6px;
+    }
+    .subtitle {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-bottom: 20px;
+      line-height: 1.45;
+    }
+    .role-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .role-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-weight: 600;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .role-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--rose);
+      color: var(--rose-dark);
+    }
+    .field {
+      margin-bottom: 14px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    input {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      font-size: 14px;
+      color: var(--ink);
+      background: #fff;
+    }
+    input:focus {
+      outline: none;
+      border-color: var(--rose);
+    }
+    .submit-btn {
+      width: 100%;
+      border: none;
+      background: linear-gradient(135deg, var(--rose), var(--rose-dark));
+      color: #fff;
+      font-weight: 700;
+      font-size: 14.5px;
+      padding: 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+    .submit-btn:hover {
+      filter: brightness(1.03);
+    }
+    .hint-box {
+      margin-top: 16px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #faf3ee;
+      border: 1px dashed var(--border);
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .nav-links {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 16px;
+      font-size: 13px;
+    }
+    .nav-links a {
+      color: var(--rose-dark);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .nav-links a:hover {
+      text-decoration: underline;
+    }
+    .msg {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #b83b5e;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-card">
+    <div class="badge">BẢN CẬP NHẬT v3.0.0</div>
+    <h1>Đăng Nhập Tiệm Váy</h1>
+    <p class="subtitle">Chọn vai trò để vào giao diện cửa hàng (cân bằng tỷ lệ chủ quán &amp; người mẫu) hoặc cổng quản trị.</p>
+
+    <div class="role-switch">
+      <button type="button" class="role-btn active" id="roleOwnerBtn" onclick="selectRole('owner')">Chủ Quán (Game)</button>
+      <button type="button" class="role-btn" id="roleAdminBtn" onclick="selectRole('admin')">Quản Trị (Admin)</button>
+    </div>
+
+    <form id="loginForm" onsubmit="handleLogin(event)">
+      <div class="field">
+        <label for="displayName">Tên hiển thị</label>
+        <input id="displayName" type="text" value="Chủ Quán Mây Hồng" required />
+      </div>
+      <div class="field">
+        <label for="passcode">Mã truy cập (tùy chọn)</label>
+        <input id="passcode" type="password" placeholder="Để trống để vào nhanh bản thử nghiệm" />
+      </div>
+      <button type="submit" class="submit-btn" id="submitBtn">Vào Tiệm Váy Ngay</button>
+      <div class="msg" id="msgBox"></div>
+    </form>
+
+    <div class="hint-box">
+      <strong>Mẹo nhanh:</strong> Bạn có thể đăng nhập bằng tài khoản thử nghiệm bất kỳ để đồng bộ phiên làm việc giữa <code>index.html</code> và <code>admin.html</code>.
+    </div>
+
+    <div class="nav-links">
+      <a href="./index.html">← Về giao diện game</a>
+      <a href="./admin.html">Mở trang Admin →</a>
+    </div>
+  </div>
+
+  <script src="./shared.js"></script>
+  <script>
+    let currentRole = 'owner';
+
+    function selectRole(role) {
+      currentRole = role;
+      const ownerBtn = document.getElementById('roleOwnerBtn');
+      const adminBtn = document.getElementById('roleAdminBtn');
+      const nameInput = document.getElementById('displayName');
+      const submitBtn = document.getElementById('submitBtn');
+
+      if (role === 'owner') {
+        ownerBtn.classList.add('active');
+        adminBtn.classList.remove('active');
+        if (nameInput.value === 'Quản Trị Viên v3') nameInput.value = 'Chủ Quán Mây Hồng';
+        submitBtn.textContent = 'Vào Tiệm Váy Ngay';
+      } else {
+        adminBtn.classList.add('active');
+        ownerBtn.classList.remove('active');
+        if (nameInput.value === 'Chủ Quán Mây Hồng') nameInput.value = 'Quản Trị Viên v3';
+        submitBtn.textContent = 'Vào Cổng Quản Trị';
+      }
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const displayName = document.getElementById('displayName').value.trim();
+      if (!displayName) {
+        document.getElementById('msgBox').textContent = 'Vui lòng nhập tên hiển thị.';
+        return;
+      }
+      setSession({
+        role: currentRole,
+        displayName: displayName
+      });
+      window.location.href = currentRole === 'admin' ? './admin.html' : './index.html';
+    }
+
+    const existing = getSession();
+    if (existing && existing.role) {
+      selectRole(existing.role);
+      if (existing.displayName) {
+        document.getElementById('displayName').value = existing.displayName;
+      }
+    }
+  </script>
+</body>
+</html>

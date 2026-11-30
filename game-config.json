@@ -1,95 +1,138 @@
 {
-  "version": "v2.0.0",
-  "pin": "2026",
-  "notes": "Bản v2.0.0: Đổi toàn bộ tên người Việt, Chủ quán Minh Anh tự tiếp khách & thu tiền (có thể tự tiếp kể cả khi đã có nhân viên để nhận +15 Xu), cân bằng giá mở khóa nhanh mượt hơn.",
-  "balance": {
-    "startCoins": 120,
-    "shiftSec": 65,
-    "day1Guests": 4,
-    "guestStep": 2,
-    "coupleMult": 2.0,
-    "setBonus": 25,
-    "podiumCosts": [
-      0,
-      80,
-      180,
-      320
-    ],
-    "shopLevelCosts": [
-      0,
-      90,
-      220,
-      420
+  "gameTitle": "Tiệm Váy Cưới Mây Hồng",
+  "version": "v3.0.0",
+  "currency": "Xu",
+  "startingCoins": 120,
+  "shopLevel": {
+    "level": 1,
+    "name": "Cấp 1: Tiệm Cũ Rách Nát"
+  },
+  "scaleRatio": {
+    "ownerHeightPx": 116,
+    "customerHeightPx": 116,
+    "modelHeightPx": 116,
+    "objectFit": "contain",
+    "baselineAlign": true
+  },
+  "auth": {
+    "enabled": true,
+    "demoAccounts": [
+      {
+        "username": "chuquan",
+        "role": "owner",
+        "displayName": "Chủ Quán Mây Hồng"
+      },
+      {
+        "username": "admin",
+        "role": "admin",
+        "displayName": "Quản Trị Viên v3"
+      }
     ]
   },
   "dresses": [
     {
-      "id": "d0",
-      "name": "Váy trắng 1★ đơn giản",
+      "id": "vay-trang-don-gian",
+      "name": "Váy trắng đơn giản",
       "style": "Giản dị",
       "stars": 1,
-      "cost": 0,
-      "pay": 75
+      "unlockCost": 0,
+      "earnPerOrder": 75,
+      "color": "#f8f4f0",
+      "accent": "#d6c7ba",
+      "imageUrl": ""
     },
     {
-      "id": "d1",
+      "id": "vay-bliss-hoa-noi",
       "name": "Váy Bliss Hoa Nổi",
       "style": "Thanh lịch",
       "stars": 2,
-      "cost": 90,
-      "pay": 145
+      "unlockCost": 90,
+      "earnPerOrder": 145,
+      "color": "#fff5f7",
+      "accent": "#e5a9b8",
+      "imageUrl": ""
     },
     {
-      "id": "d2",
+      "id": "vay-cong-chua-may-hong",
       "name": "Váy Công Chúa Mây Hồng",
       "style": "Công chúa",
       "stars": 3,
-      "cost": 160,
-      "pay": 230
+      "unlockCost": 160,
+      "earnPerOrder": 230,
+      "color": "#ffe8ef",
+      "accent": "#eb8ca7",
+      "imageUrl": ""
     },
     {
-      "id": "d3",
+      "id": "vay-voan-gio-bien",
       "name": "Váy Voan Gió Biển",
       "style": "Bãi biển",
       "stars": 3,
-      "cost": 180,
-      "pay": 250
+      "unlockCost": 180,
+      "earnPerOrder": 250,
+      "color": "#eff9fc",
+      "accent": "#87c7db",
+      "imageUrl": ""
     },
     {
-      "id": "d4",
+      "id": "vay-nu-hoang-anh-kim",
       "name": "Váy Nữ Hoàng Ánh Kim",
       "style": "Hoàng gia",
       "stars": 5,
-      "cost": 360,
-      "pay": 480
+      "unlockCost": 360,
+      "earnPerOrder": 480,
+      "color": "#fff8e1",
+      "accent": "#dfb144",
+      "imageUrl": ""
     }
   ],
-  "story": [
+  "customers": [
     {
-      "step": 1,
-      "emotion": "thinking",
-      "text": "Cuối cùng mình cũng cầm trên tay chìa khóa tiệm váy cưới cũ của bà ngoại rồi… Nhưng nơi này đúng là đã xuống cấp nhiều quá."
+      "id": "kh-1",
+      "name": "Minh Anh",
+      "hairColor": "#8d5548",
+      "outfitColor": "#f2a6b3",
+      "requestStyle": "Giản dị"
     },
     {
-      "step": 2,
-      "emotion": "surprised",
-      "text": "Ôi trời, tường bong tróc hết cả, chỉ còn đúng một phòng thay đồ dùng được và 1 chiếc váy cưới trắng 1★ đơn giản nhất trên bục gỗ cũ!"
+      "id": "kh-2",
+      "name": "Lan Chi",
+      "hairColor": "#3d2c2e",
+      "outfitColor": "#f7d5dc",
+      "requestStyle": "Thanh lịch"
     },
     {
-      "step": 3,
-      "emotion": "happy",
-      "text": "Không sao cả! Chỉ cần chiếc váy này còn sạch đẹp và mình còn thước dây trong tay, Tiệm Mây Hồng chắc chắn sẽ sống lại từ hôm nay."
-    },
-    {
-      "step": 4,
-      "emotion": "proud",
-      "text": "Mình sẽ gom góp từng đồng xu để sửa sang tiệm, mở đủ 4 bục trưng bày, tuyển 10 nhân viên và tiến tới Tuần Lễ Thời Trang Váy Cưới!"
-    },
-    {
-      "step": 5,
-      "emotion": "happy",
-      "text": "A, tiếng chuông cửa vang lên rồi kìa! Hít một hơi thật sâu nào — chính thức mở cửa Ngày 1 thôi!"
+      "id": "kh-3",
+      "name": "Ngọc Hân",
+      "hairColor": "#43534c",
+      "outfitColor": "#b8dcd2",
+      "requestStyle": "Bãi biển"
     }
   ],
-  "assets": {}
+  "stands": [
+    {
+      "id": "stand-1",
+      "dressId": "vay-trang-don-gian",
+      "unlockCost": 0,
+      "unlocked": true
+    },
+    {
+      "id": "stand-2",
+      "dressId": "vay-bliss-hoa-noi",
+      "unlockCost": 80,
+      "unlocked": false
+    },
+    {
+      "id": "stand-3",
+      "dressId": "vay-cong-chua-may-hong",
+      "unlockCost": 180,
+      "unlocked": false
+    },
+    {
+      "id": "stand-4",
+      "dressId": "vay-nu-hoang-anh-kim",
+      "unlockCost": 320,
+      "unlocked": false
+    }
+  ]
 }
