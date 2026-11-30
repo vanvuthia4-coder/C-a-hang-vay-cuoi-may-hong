@@ -1790,5 +1790,143 @@
   };
 })();
 </script>
-</body>
+</body> <!-- === FIREBASE ĐĂNG NHẬP & LƯU DỮ LIỆU ĐỒNG BỘ === -->
+<div id="fbAuthOverlay" class="fixed inset-0 z-50 bg-[#4A2C2A]/85 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="modal-card w-full max-w-xs p-5 text-center space-y-3">
+    <div class="text-3xl">🌸</div>
+    <h2 class="font-display font-extrabold text-xl text-[#A62B5C]">Tiệm Váy Cưới Mây Hồng</h2>
+    <p class="text-xs text-[#6B4A50]">Đăng nhập để lưu & đồng bộ dữ liệu chơi trên mọi máy</p>
+    <input id="fbUser" type="text" placeholder="Tên đăng nhập (vd: van123)" class="w-full border-2 border-[#EBC7D6] rounded-xl px-3 py-2 text-sm outline-none focus:border-[#D64B82]">
+    <input id="fbPass" type="password" placeholder="Mật khẩu (ít nhất 6 ký tự)" class="w-full border-2 border-[#EBC7D6] rounded-xl px-3 py-2 text-sm outline-none focus:border-[#D64B82]">
+    <p id="fbMsg" class="hidden text-xs font-bold text-[#C62828]"></p>
+    <div class="grid grid-cols-2 gap-2 pt-1">
+      <button id="fbBtnLogin" type="button" class="lace-btn primary py-2 font-display font-bold text-sm cursor-pointer">Đăng nhập</button>
+      <button id="fbBtnReg" type="button" class="lace-btn py-2 font-display font-bold text-sm cursor-pointer">Đăng ký mới</button>
+    </div>
+  </div>
+</div>
+
+<button id="fbBtnLogout" type="button" class="hidden fixed bottom-16 right-3 z-40 hud-pill px-2.5 py-1 text-[11px] font-bold text-[#A62B5C] cursor-pointer shadow-md" title="Đăng xuất tài khoản">
+  👤 <span id="fbUserLabel"></span> · Thoát
+</button>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+  import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBULZAnS-pzkmx4Hj8XuWtcp4KWP0OZfaw",
+    authDomain: "cua-hang-vay-cuoi-may-hong.firebaseapp.com",
+    projectId: "cua-hang-vay-cuoi-may-hong",
+    storageBucket: "cua-hang-vay-cuoi-may-hong.firebasestorage.app",
+    messagingSenderId: "1053421766691",
+    appId: "1:1053421766691:web:aa46912ec9b3f603f08996",
+    measurementId: "G-460RETEBE9"
+  };
+
+  const GAME_SAVE_KEY = 'may_hong_9x16_real_art_v1';
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  const overlay = document.getElementById('fbAuthOverlay');
+  const inpUser = document.getElementById('fbUser');
+  const inpPass = document.getElementById('fbPass');
+  const msgEl = document.getElementById('fbMsg');
+  const btnLogin = document.getElementById('fbBtnLogin');
+  const btnReg = document.getElementById('fbBtnReg');
+  const btnLogout = document.getElementById('fbBtnLogout');
+  const userLabel = document.getElementById('fbUserLabel');
+
+  let currentUid = null;
+  let saveTimer = null;
+
+  function showErr(text) {
+    msgEl.textContent = text;
+    msgEl.classList.remove('hidden');
+  }
+
+  function toFakeEmail(username) {
+    return username.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '') + '@mayhong.game';
+  }
+
+  // Tự động đẩy dữ liệu lên Firebase mỗi khi game lưu vào localStorage
+  const origSetItem = localStorage.setItem.bind(localStorage);
+  localStorage.setItem = function(key, value) {
+    origSetItem(key, value);
+    if (key === GAME_SAVE_KEY && currentUid) {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(async () => {
+        try {
+          await setDoc(doc(db, 'players', currentUid), {
+            saveData: value,
+            updatedAt: Date.now()
+          }, { merge: true });
+        } catch (e) { console.error('Lỗi lưu Firebase:', e); }
+      }, 1000);
+    }
+  };
+
+  onAuthStateChanged(auth, async (user) => {
+    if (user) {
+      currentUid = user.uid;
+      userLabel.textContent = user.email.replace('@mayhong.game', '');
+      overlay.classList.add('hidden');
+      btnLogout.classList.remove('hidden');
+
+      // Tải dữ liệu từ Firebase về máy nếu chưa đồng bộ trong phiên này
+      if (!sessionStorage.getItem('fb_synced_' + user.uid)) {
+        try {
+          const snap = await getDoc(doc(db, 'players', user.uid));
+          sessionStorage.setItem('fb_synced_' + user.uid, '1');
+          if (snap.exists() && snap.data().saveData) {
+            const cloudData = snap.data().saveData;
+            if (localStorage.getItem(GAME_SAVE_KEY) !== cloudData) {
+              origSetItem(GAME_SAVE_KEY, cloudData);
+              location.reload();
+            }
+          }
+        } catch (e) { console.error('Lỗi tải dữ liệu:', e); }
+      }
+    } else {
+      currentUid = null;
+      overlay.classList.remove('hidden');
+      btnLogout.classList.add('hidden');
+    }
+  });
+
+  btnLogin.addEventListener('click', async () => {
+    const u = inpUser.value.trim();
+    const p = inpPass.value;
+    if (!u || p.length < 6) return showErr('Nhập tên đăng nhập và mật khẩu tối thiểu 6 ký tự!');
+    msgEl.classList.add('hidden');
+    try {
+      await signInWithEmailAndPassword(auth, toFakeEmail(u), p);
+    } catch (e) {
+      showErr('Sai tên đăng nhập hoặc mật khẩu!');
+    }
+  });
+
+  btnReg.addEventListener('click', async () => {
+    const u = inpUser.value.trim();
+    const p = inpPass.value;
+    if (!u || p.length < 6) return showErr('Tên không để trống và mật khẩu tối thiểu 6 ký tự!');
+    msgEl.classList.add('hidden');
+    try {
+      localStorage.removeItem(GAME_SAVE_KEY);
+      await createUserWithEmailAndPassword(auth, toFakeEmail(u), p);
+    } catch (e) {
+      showErr(e.code === 'auth/email-already-in-use' ? 'Tên đăng nhập này đã có người dùng!' : 'Không thể đăng ký, thử tên khác!');
+    }
+  });
+
+  btnLogout.addEventListener('click', async () => {
+    if (currentUid) sessionStorage.removeItem('fb_synced_' + currentUid);
+    localStorage.removeItem(GAME_SAVE_KEY);
+    await signOut(auth);
+    location.reload();
+  });
+</script>
+<!-- === HẾT PHẦN FIREBASE === -->
 </html>
