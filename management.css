@@ -1,0 +1,68 @@
+:root { color-scheme: light; }
+body { min-height: 100svh; }
+.phone-shell { height: 100svh; }
+button, input { font: inherit; }
+button:focus-visible, input:focus-visible { outline: 3px solid #557aa5; outline-offset: 3px; }
+#overlayExterior { z-index: 35; }
+#overlayExterior > div:last-child { padding-bottom: 24px; }
+#btnEnterShop { animation: none; min-height: 48px; }
+#toast { white-space: normal; width: max-content; max-width: 92%; text-align: center; }
+.management-bar { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:2px 12px 7px; background:#fdf4f0; }
+.management-link { border:0; background:transparent; color:#943256; cursor:pointer; font-size:11px; font-weight:800; padding:4px 0; }
+.management-link:hover { text-decoration:underline; }
+.pause-indicator { position:absolute; top:7px; left:50%; transform:translateX(-50%); z-index:12; background:#fff8e8; border:1px solid #bd8b44; color:#725122; padding:4px 10px; font-size:11px; font-weight:800; border-radius:20px; pointer-events:none; white-space:nowrap; }
+.service-bar { display:flex; gap:8px; padding:6px 10px 8px; background:#fff8f4; border-top:1px solid #e4c1cf; }
+.service-bar button { flex:1; min-height:38px; font-size:12px; font-weight:800; }
+.tutorial-card { position:absolute; bottom:12px; left:12px; right:12px; z-index:15; border:2px solid #d3a34f; border-radius:16px; background:rgba(255,253,243,.97); box-shadow:0 5px 20px #6f403e20; padding:10px 12px; }
+.tutorial-card header { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.tutorial-card h2 { margin:0; color:#8a541f; font-size:13px; font-family:'Baloo 2',sans-serif; font-weight:800; }
+.tutorial-card p { margin:5px 0; font-size:11px; line-height:1.55; }
+.tutorial-card .tutorial-clock { color:#6a7352; font-size:10px; }
+.tutorial-card button.primary { width:100%; padding:7px 10px; margin-top:3px; font-size:12px; font-weight:800; min-height:36px; }
+.tutorial-skip { padding:5px; font-size:10px; border:none; background:none; text-decoration:underline; color:#7a545b; cursor:pointer; }
+.management-overlay { position:absolute; inset:0; z-index:45; padding:14px; display:flex; align-items:center; justify-content:center; background:rgba(74,44,42,.65); }
+.management-dialog { width:100%; max-height:92%; display:flex; flex-direction:column; overflow:hidden; }
+.management-dialog > header { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:14px; border-bottom:1px solid #ebc7d6; }
+.management-dialog h2 { margin:0; font:800 19px/1.2 'Baloo 2',sans-serif; color:#96315b; }
+.management-dialog header button { padding:7px 9px; font-size:12px; font-weight:700; flex-shrink:0; }
+.management-dialog .dialog-body { padding:14px; overflow-y:auto; font-size:12px; line-height:1.65; }
+.management-dialog .dialog-body p { margin:0 0 12px; }
+.management-dialog .dialog-body ul { padding-left:18px; margin:0; list-style:disc; }
+.management-dialog .dialog-body li { margin-bottom:10px; }
+.management-dialog .dialog-actions { display:flex; gap:10px; justify-content:center; padding:0 14px 16px; }
+.management-dialog .dialog-actions button { min-height:42px; padding:9px 12px; font-size:12px; font-weight:800; }
+.management-goal { border:1.5px solid #e9c6d6; border-radius:14px; padding:12px; margin-bottom:10px; background:#fff; display:flex; gap:10px; align-items:center; }
+.management-goal > div { flex:1; min-width:0; }
+.management-goal strong { display:block; font-size:12px; line-height:1.5; }
+.management-goal span { display:block; color:#83616a; font-size:11px; margin-top:4px; }
+.goal-claim { flex-shrink:0; font-size:11px; font-weight:800; padding:8px; min-height:38px; }
+.offline-note { color:#805c6b; background:#fff2f6; border-radius:10px; padding:9px; font-size:11px; line-height:1.6; }
+.staff-benefit { color:#78615f; font-size:11px; line-height:1.55; margin-top:4px; }
+.staff-next { color:#8b3257; font-weight:600; font-size:10px; margin-top:5px; }
+.decor-note { background:#fff3d9; padding:10px; border-radius:10px; font-size:11px; color:#7b571f; }
+.catwalk-rules { font-size:11px; line-height:1.5; color:#795569; background:#fff2f6; border:1px solid #edd2dd; border-radius:12px; padding:9px; }
+#modalCatwalk .modal-card { max-height:94%; }
+#modalCatwalk #btnRunCatwalk { min-height:42px; font-size:12px; }
+#modalCatwalk #catwalkModelNote { font-size:11px; }
+#modalCatwalk .catwalk-footer { flex-wrap:wrap; }
+#modalCatwalk .catwalk-footer button { width:100%; }
+#modalImport { z-index:60; }
+#modalPause { z-index:60; }
+#dressUpModelInfo { max-width:50%; }
+#rankSaveStatus { font-size:11px; line-height:1.5; }
+@media (max-width:480px) {
+  .phone-shell { max-height:100svh; border-radius:0; }
+  .management-dialog h2 { font-size:18px; }
+  #phoneShell > header { padding-top:max(8px,env(safe-area-inset-top)); }
+  #phoneShell > nav { padding-bottom:max(8px,env(safe-area-inset-bottom)); }
+}
+@media (max-height:650px) {
+  .tutorial-card { bottom:6px; padding:6px 10px; }
+  .tutorial-card p { margin:3px 0; }
+  .management-bar { padding-bottom:3px; }
+  .service-bar { padding-top:4px; padding-bottom:5px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  *, *::before, *::after { animation:none!important; scroll-behavior:auto!important; }
+}
+.hidden { display:none!important; }

@@ -1,0 +1,67 @@
+PHẠM VI KIỂM TRA — TIỆM VÁY CƯỚI MÂY HỒNG v5.0.0
+Ngày: 03/12/2026
+
+Kết quả: 42 kiểm tra tự động đạt, không có kiểm tra thất bại.
+
+A. 16 KIỂM TRA TÍCH HỢP
+Chạy JavaScript của bản game và các sự kiện nút thật trong jsdom/Node.
+Canvas, âm thanh, tải cấu hình và đồng hồ được mô phỏng.
+
+1. Khởi động và một khung hình không lỗi DOM/hàm chưa định nghĩa.
+2. Mở/đóng các menu dừng/tiếp tục thời gian và khách.
+3. Tạm dừng thủ công/chuyển tab dừng ca.
+4. Hướng dẫn đi trọn tư vấn → thu tiền → nâng cấp, không trừ thời gian.
+5. Nâng cấp sớm được tính, không bắt mua lần thứ hai trong hướng dẫn.
+6. Mặt tiền → vào tiệm giữ nguyên ca, khách, tiền và thời gian.
+7. Cuối ngày → Trang trí → Đóng không khởi động lại ngày cũ; bấm mở ngày
+   mới nhanh hai lần vẫn chỉ tăng một ngày.
+8. Catwalk chỉ thưởng một lần/ngày, kể cả sau tải lại.
+9. Hoạt cảnh catwalk vẫn kết thúc trong khi ca cửa hàng tạm dừng.
+10. Tải lại giữa hoạt cảnh không mất hoặc nhân đôi phần thưởng.
+11. Nhận thưởng nhiệm vụ có điều kiện, một lần, giữ sau tải lại, đặt lại
+    đúng lúc chuyển ngày.
+12. Váy 5 sao sai chủ đề không tự vượt bộ đúng chủ đề.
+13. Lưu/tải giữ đồ đã mua, cấp nhân viên, tên, khách và đồng hồ.
+14. Xuất JSON đầy đủ, khôi phục được, không có dữ liệu mật khẩu.
+15. Bản lưu hỏng/phiên bản tương lai không bị tự ghi đè.
+16. Tất cả đường dẫn ảnh/CSS/JS nội bộ tồn tại; không có ID HTML trùng.
+
+B. 13 KIỂM TRA MÔ PHỎNG
+
+- Phòng thử theo FIFO và mỗi phòng giữ đúng một khách.
+- Giải phóng phòng phục vụ khách đợi tiếp theo.
+- Xử lý trùng phòng từ dữ liệu cũ.
+- Nâng cấp thu ngân/phục vụ giảm thời gian xử lý.
+- Một thu ngân chỉ xử lý một đơn mỗi lúc.
+- Thao tác tay và nhân viên tự động không trả tiền hai lần.
+- Tạm dừng dừng cả di chuyển, công việc, xuất hiện khách và kiên nhẫn.
+- Hướng dẫn giữ đồng hồ/kiên nhẫn, chỉ có một khách.
+- Hết kiên nhẫn tính khách mất, không tính thành công.
+- Tiệm cấp 3 thực sự tăng kiên nhẫn 25%.
+- Các lợi ích người mẫu có mặt trong tính tiền/điểm/tốc độ xuất hiện.
+- Đơn hoàn thành áp dụng đúng lợi ích người mẫu đang trưng bày.
+
+C. 13 KIỂM TRA BẢN LƯU
+
+- Vòng xuất/nhập đầy đủ giữ tiến trình và khóa thưởng.
+- Đọc dữ liệu v4 và JSON cũ năm trường.
+- Từ chối JSON hỏng, định dạng khác và phiên bản tương lai.
+- Loại khóa nguy hiểm, chuẩn hóa số không hợp lệ.
+- Xử lý khách, phòng và nhân viên được gán trùng.
+- Đơn đã trả tiền không trở về trạng thái thu tiền.
+- Kiểm tra trang phục, đồ đã mở và người mẫu trên bục.
+- Giữ đúng ca đang chơi, đã kết thúc và hướng dẫn dở.
+- Không xuất dữ liệu tài khoản, mật khẩu hoặc trạng thái giao diện.
+- Chỉ giữ thưởng nhiệm vụ thuộc đúng ngày.
+
+D. GIỚI HẠN
+
+Trình duyệt kiểm tra trong môi trường tạo tệp không truy cập được máy chủ
+cục bộ của bản cập nhật. Vì vậy không khẳng định đã kiểm thử trực quan
+bố cục mới trên trình duyệt thật hoặc trên điện thoại vật lý.
+Các kiểm tra trên xác minh logic và DOM, không đo tốc độ khung hình,
+chất lượng âm thanh hoặc bố cục trên mọi kích thước màn hình.
+
+Hình ảnh gốc được giữ nguyên; phần mới dùng CSS co giãn theo màn hình.
+Trước khi thay phiên bản công khai, có thể mở gói ở môi trường thử để
+xem lại kích thước nút, đoạn hướng dẫn và âm thanh trên thiết bị sử dụng.

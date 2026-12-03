@@ -1,0 +1,123 @@
+TIỆM VÁY CƯỚI MÂY HỒNG — BẢN CẬP NHẬT v5.0.0
+Ý tưởng 1: Một ngày làm chủ tiệm
+Ngày hoàn tất: 03/12/2026
+
+Gói này chứa toàn bộ bản game đã sửa, gồm mã chạy, ảnh, font và CSS.
+Nền tảng và hình ảnh được giữ từ bản game người dùng cung cấp:
+https://vanvuthia4-coder.github.io/C-a-hang-vay-cuoi-may-hong/
+
+1. CÁCH CẬP NHẬT GAME TRÊN GITHUB PAGES
+
+1) Tải tệp ZIP và giải nén.
+2) Sao lưu thư mục game hiện tại trước khi thay tệp.
+3) Đưa toàn bộ nội dung đã giải nén vào đúng thư mục đang chứa index.html
+   của game trên GitHub. Thay các tệp trùng tên và giữ đủ hai thư mục
+   assets và vendor.
+4) Sau khi GitHub Pages cập nhật xong, mở lại đường dẫn game. Tải lại trang
+   để trình duyệt nhận mã mới. Nếu vẫn thấy giao diện cũ, đóng trang rồi mở
+   lại; trên máy tính có thể tải lại bỏ qua bộ nhớ đệm.
+
+Không chỉ thay riêng index.html: bản này cần game.js, progress.js,
+styles.css, management.css, game-config.json, assets/ và vendor/.
+
+Gói ZIP không tự thay đổi trang GitHub Pages đang công khai.
+Bạn áp dụng bản cập nhật bằng cách đưa các tệp vào kho mã của game.
+
+2. CÁCH CHƠI THỬ SAU KHI GIẢI NÉN
+
+Trên máy tính, mở index.html bằng trình duyệt hiện đại.
+Ảnh, font và CSS đã có sẵn trong gói, không cần tải từ CDN.
+Nếu trình duyệt hạn chế việc chạy/lưu từ tệp cục bộ, dùng bản GitHub Pages
+hoặc phục vụ thư mục bằng máy chủ tĩnh.
+
+Với máy đã cài Python, có thể mở terminal tại thư mục game và chạy:
+  python -m http.server 8000
+Sau đó mở:
+  http://localhost:8000
+
+Để chơi thuận tiện trên điện thoại, mở đường dẫn GitHub Pages sau khi
+cập nhật đầy đủ các tệp.
+
+3. NHỮNG ĐIỂM ĐÃ SỬA
+
+- Ca chơi dài 90 giây; đồng hồ hiển thị đúng thời lượng.
+- Menu, mặt tiền, tạm dừng thủ công và chuyển ứng dụng dừng cả thời gian,
+  khách, công việc nhân viên và thanh kiên nhẫn.
+- Xem mặt tiền rồi vào lại tiếp tục ca hiện tại, không đặt lại khách.
+- Cuối ngày vào Trang trí rồi đóng trở về tổng kết. Chỉ nút Mở cửa ngày
+  mới chuyển sang ngày tiếp theo, không tăng ngày hai lần khi bấm nhanh.
+- Hướng dẫn ngày đầu gồm tư vấn, thu tiền và mua nâng cấp; không trừ
+  thời gian, chỉ đón một khách, không để khách hướng dẫn bỏ đi.
+- Có hai nút Tư vấn và Thu tiền, ngoài thao tác chạm khách trên sảnh.
+- Khách cho biết phong cách mình thích khi chờ tư vấn.
+- Mỗi phòng thử phục vụ một khách; khách chờ theo thứ tự. Phòng có nhãn
+  Trống/Đang thử; dưới khách chờ có thanh kiên nhẫn.
+- Khách chờ có 28 giây kiên nhẫn cộng dồn; tiệm cấp 3 tăng lên 35 giây.
+- Nhân viên mỗi người làm một việc tại một thời điểm. Nâng cấp giảm thời
+  gian xử lý theo cấp, có mô tả chỉ số hiện tại và cấp tiếp theo.
+- Các lợi ích của người mẫu đã được áp dụng vào thu nhập, tốc độ khách
+  đến hoặc điểm catwalk theo đúng vai trò.
+- Khách không mua hoặc bỏ đi không còn bị tính là đơn phục vụ thành công.
+- Catwalk chỉ có một lượt nhận thưởng mỗi ngày: thắng 180 Xu và 1 cúp,
+  khích lệ 35 Xu; những lượt sau là diễn thử, không cộng thưởng/xếp hạng.
+- Phần thưởng được lưu cùng khóa theo ngày trước hoạt cảnh; tải lại trang
+  hoặc đóng màn hình không nhân đôi thưởng.
+- Váy nhiều sao sai chủ đề không tự thắng catwalk.
+- Có ba mục tiêu mỗi ngày và nút nhận thưởng một lần cho từng mục tiêu.
+- Lưu đầy đủ kho đồ, cấp nhân viên, bục, phòng, tên người mẫu, trang phục,
+  ca chơi, khách, hàng chờ, nhiệm vụ và khóa thưởng.
+- Có xuất/nhập JSON đầy đủ với bước xem trước và xác nhận khôi phục.
+- Giữ dữ liệu cũ khi gặp bản lưu hỏng hoặc phiên bản chưa hỗ trợ;
+  không tự ghi đè bằng cửa tiệm mới.
+
+4. MỤC TIÊU VÀ NÂNG CẤP
+
+Mỗi ngày:
+- Phục vụ 3 khách thành công: thưởng 40 Xu.
+- Hoàn thành 1 đơn đúng phong cách khách thích: thưởng 30 Xu.
+- Ngày 1: mua 1 nâng cấp; từ Ngày 2: dự catwalk hôm nay. Thưởng 30 Xu.
+
+Để nhận thưởng, mở nút Mục tiêu ở phía trên cửa tiệm.
+Các mục tiêu chưa hoàn thành được thay bằng mục tiêu của ngày tiếp theo.
+
+Thu ngân và phục vụ:
+- Mỗi cấp cao hơn giảm thời gian xử lý thực tế.
+- Hai nhân viên có thể xử lý hai khách cùng lúc.
+- Bảng Nhân viên hiển thị các chỉ số trước/sau nâng cấp.
+
+Người mẫu:
+- Mỗi cấp trên Lv.1 thêm 5% thu nhập và 2% điểm catwalk.
+- Ngọc Lan, Minh Thư, Thu Hà, Hoàng Yến và Yến Nhi có lợi ích riêng
+  được nêu trong bảng Nhân viên.
+- Lợi ích trưng bày/thu nhập áp dụng với người mẫu đang sử dụng.
+
+5. LƯU TIẾN TRÌNH VÀ CHUYỂN THIẾT BỊ
+
+Game vẫn lưu trên trình duyệt/thiết bị, không đồng bộ máy chủ.
+Đăng nhập một hồ sơ ở máy khác không tự mang tiến trình sang.
+
+Để chuyển:
+1) Vào Xếp hạng → Xuất bản lưu đầy đủ.
+2) Chuyển tệp JSON sang thiết bị khác.
+3) Mở game → Xếp hạng → Nhập bản lưu.
+4) Xem thông tin và xác nhận Khôi phục tiến trình.
+
+Bản v5 đọc được dữ liệu game cũ tại cùng địa chỉ/trình duyệt.
+JSON cũ chỉ chứa năm trường không có dữ liệu trang phục và nhân viên;
+game khôi phục những gì tệp có và dùng giá trị khởi đầu cho phần thiếu.
+Bản lưu JSON mới không chứa mật khẩu hoặc danh sách tài khoản.
+
+6. CẤU TRÚC TỆP
+
+index.html           Giao diện và các cửa sổ chức năng
+game.js              Luồng game, mô phỏng, hướng dẫn, mục tiêu và catwalk
+progress.js          Kiểm tra, xuất, nhập và chuẩn hóa bản lưu
+styles.css           CSS tiện ích đã biên dịch
+management.css       Bố cục bổ sung của bản quản lý cửa tiệm
+game-config.json     Cấu hình và ghi chú phiên bản
+assets/              Toàn bộ ảnh gốc đã đóng gói
+vendor/              Font và thông tin giấy phép thành phần đi kèm
+KIEM_TRA_v5.txt       Phạm vi kiểm tra và giới hạn xác minh
+manifest.json        Danh sách tệp và mã kiểm tra SHA-256
+
+Gói không cần npm, không cần công cụ biên dịch để chạy.

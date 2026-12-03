@@ -1,0 +1,272 @@
+{
+  "game": "Tiem Vay Cuoi May Hong",
+  "version": "5.0.0",
+  "update": "Mot ngay lam chu tiem",
+  "files": [
+    {
+      "path": "HUONG_DAN_CAP_NHAT.txt",
+      "bytes": 6964,
+      "sha256": "743f4a1d422f9827ccef8ff9a6c7364216f3223163bb5057fb219e24742f3f20"
+    },
+    {
+      "path": "KIEM_TRA_v5.txt",
+      "bytes": 4149,
+      "sha256": "4d50485bc6effd7341b3dff60e98ac18eca80fd44e5ecfb28fa07d1a84a0a611"
+    },
+    {
+      "path": "assets/image_094e0a90e1f1.png",
+      "bytes": 8603,
+      "sha256": "094e0a90e1f1e8843fbeee8297914f60c10cb935952a513ca38dc82c138a5958"
+    },
+    {
+      "path": "assets/image_0ad8b30fd662.png",
+      "bytes": 81299,
+      "sha256": "0ad8b30fd66207996b9d933c95862f8b8f48a4cb02176e77103d7adf71393a23"
+    },
+    {
+      "path": "assets/image_0e8b6582e5aa.png",
+      "bytes": 15826,
+      "sha256": "0e8b6582e5aae43ce05c43e255e1b44a72dbd463515b776c63f97e7bf9f92c3b"
+    },
+    {
+      "path": "assets/image_15c5f0ecc288.png",
+      "bytes": 11675,
+      "sha256": "15c5f0ecc288b86f683df8f46389da9ac18dfe5b58b7c96d8bec8081d1a9e927"
+    },
+    {
+      "path": "assets/image_1ece17b06d68.png",
+      "bytes": 12075,
+      "sha256": "1ece17b06d685d312032a829d471670125b4acc3095ae47f26f8901cb1d739fc"
+    },
+    {
+      "path": "assets/image_230bc80428b6.png",
+      "bytes": 17009,
+      "sha256": "230bc80428b67c2952b36c1d495e7989fead3e2f906c9995cd173403de857dff"
+    },
+    {
+      "path": "assets/image_2578eda2371b.png",
+      "bytes": 303905,
+      "sha256": "2578eda2371b1faf29a8e017d751f5bb4f8ce80944420fca9d3134888e7c7cf3"
+    },
+    {
+      "path": "assets/image_28f947b969a9.jpg",
+      "bytes": 57330,
+      "sha256": "28f947b969a94bf249dc83abdb77fb099cd7f129c076e6703096cf89845adc41"
+    },
+    {
+      "path": "assets/image_3478c9eec500.png",
+      "bytes": 16216,
+      "sha256": "3478c9eec500a601e41fdf9eef066c14311a618d9b5c0467f426951605979c4f"
+    },
+    {
+      "path": "assets/image_3a193b67e224.png",
+      "bytes": 55416,
+      "sha256": "3a193b67e224dc7a866bff32c3fe907af1993bd56082bfd26fdc6c2b24dd63af"
+    },
+    {
+      "path": "assets/image_3b370563801c.png",
+      "bytes": 8542,
+      "sha256": "3b370563801ce5238db90647b48f58e8c26ba6a328ac4be1514e6ad710272f59"
+    },
+    {
+      "path": "assets/image_47d3ca9314e0.png",
+      "bytes": 8322,
+      "sha256": "47d3ca9314e00f53a4a5c86cc1d612aae62f628dde7363429d85f77af7bd1f71"
+    },
+    {
+      "path": "assets/image_520beb72953a.png",
+      "bytes": 238183,
+      "sha256": "520beb72953a4cc9d3f9c7a5c9fecbecf9b1a6ae17037ff077b06bbfc5281e31"
+    },
+    {
+      "path": "assets/image_595463848676.png",
+      "bytes": 13620,
+      "sha256": "595463848676894a173e7fc69c7cdcddcd235043859446f96abaa931807f9b51"
+    },
+    {
+      "path": "assets/image_64de90b41741.png",
+      "bytes": 14608,
+      "sha256": "64de90b4174127f74a055e6c66f2cd4fcbf7f59afab06150c8853af33b79abfa"
+    },
+    {
+      "path": "assets/image_79f8712b1a0d.png",
+      "bytes": 12074,
+      "sha256": "79f8712b1a0d05fb7b7b868bff65d361e1e43b49f80a956e85825a9402fb8d00"
+    },
+    {
+      "path": "assets/image_7dfb6e1caeeb.png",
+      "bytes": 114514,
+      "sha256": "7dfb6e1caeeb5218ebe99e539a7b2a0f12dd8d8a2e0c8615107de531f7f63424"
+    },
+    {
+      "path": "assets/image_7e1c9dd49cf3.png",
+      "bytes": 5513,
+      "sha256": "7e1c9dd49cf3e64e7bb8f2300e7378d2ba494dde63a996904fad47c45fb94949"
+    },
+    {
+      "path": "assets/image_8106b87ab8d7.png",
+      "bytes": 8292,
+      "sha256": "8106b87ab8d7fef45cd4763c36de817664d6cc79547ecbf2e62859415c0ec767"
+    },
+    {
+      "path": "assets/image_82a972a428b5.png",
+      "bytes": 5307,
+      "sha256": "82a972a428b54ac14847e63f65f27d9580b62cc6b869781657324f369dd7de73"
+    },
+    {
+      "path": "assets/image_a28bf67d5ca6.png",
+      "bytes": 336399,
+      "sha256": "a28bf67d5ca6b14038a6005a50f056f9e6e175c33d98edf747fc8bc0985ffe35"
+    },
+    {
+      "path": "assets/image_b1b928f01636.png",
+      "bytes": 285913,
+      "sha256": "b1b928f01636995ed01fa72d81a541a516ca186086e05259e1db987d554ed671"
+    },
+    {
+      "path": "assets/image_b1dd4c5959eb.png",
+      "bytes": 3871,
+      "sha256": "b1dd4c5959ebbdf075e5fd3bab5a19d9549de8d6f346503ffce6126c2e1249b5"
+    },
+    {
+      "path": "assets/image_b25e79400096.png",
+      "bytes": 11304,
+      "sha256": "b25e794000967bf29aa706070f4bb9a06313940117649da71f536ad4d613a9ef"
+    },
+    {
+      "path": "assets/image_b95e5d6c2533.jpg",
+      "bytes": 73924,
+      "sha256": "b95e5d6c2533ecc07d0d3e39571148e8588368dadcc56dbbef1d537e19f64b5c"
+    },
+    {
+      "path": "assets/image_c23383943681.png",
+      "bytes": 86308,
+      "sha256": "c23383943681647d094d586a15d373e073ea53aefc62b0aff58eca03b4a08e0a"
+    },
+    {
+      "path": "assets/image_c7a9961e2e58.jpg",
+      "bytes": 61343,
+      "sha256": "c7a9961e2e58f6b77192ff18d55dd9a79831d14688e05681893068a2dbf92650"
+    },
+    {
+      "path": "assets/image_dbf556abe688.png",
+      "bytes": 12255,
+      "sha256": "dbf556abe68816dfa6253a5955384cea00359dda2d7468a9ef760d3702a8db29"
+    },
+    {
+      "path": "assets/image_e33cdfc00da1.png",
+      "bytes": 17327,
+      "sha256": "e33cdfc00da1ae958c795a562f6d5df1484f4442a2e833588cfcf9f092ce69ff"
+    },
+    {
+      "path": "assets/image_e45f1b692cfa.png",
+      "bytes": 68340,
+      "sha256": "e45f1b692cfa77bb12beb30dbcf89957c4de7b837b11e9e8747de0366b0b2623"
+    },
+    {
+      "path": "assets/image_ef92c626131f.png",
+      "bytes": 14800,
+      "sha256": "ef92c626131f9d6f73738f77713d8a1cdd6fef7bef866ab18f6793f5dcda681f"
+    },
+    {
+      "path": "assets/image_f235853051af.jpg",
+      "bytes": 55356,
+      "sha256": "f235853051af8c5fccd95488b0000c7610defdd01368a3d824424b94c441dc3a"
+    },
+    {
+      "path": "assets/image_f7d6edbcbaf0.png",
+      "bytes": 17443,
+      "sha256": "f7d6edbcbaf01800f92b6f7d388911b67d416e17d60c0d9b17b0c13e411cac2b"
+    },
+    {
+      "path": "assets/image_fedf135871bf.png",
+      "bytes": 75225,
+      "sha256": "fedf135871bf761121a3ab29e3d4efe808281ce539581462f89892edf81ea6cd"
+    },
+    {
+      "path": "game-config.json",
+      "bytes": 2712,
+      "sha256": "6dfd7dcd957b22a417793a034fde58d6df5c7fed000ff8903081c238b19274a6"
+    },
+    {
+      "path": "game.js",
+      "bytes": 99035,
+      "sha256": "7144bde67008f9a92d16bc62476ee74d446bbee5bc0a6de7692bcd89856c83aa"
+    },
+    {
+      "path": "index.html",
+      "bytes": 28666,
+      "sha256": "30241513a98c56b3bfe5e085aaee5a7e4117ff2f4c037691606c76ffe954ec82"
+    },
+    {
+      "path": "management.css",
+      "bytes": 5295,
+      "sha256": "605ee110402c1a6c50da291fc800a1fd8bbc70c35feaeefad7093da8d87041d6"
+    },
+    {
+      "path": "progress.js",
+      "bytes": 18010,
+      "sha256": "a5cd376fe2f7aefcda2ae7d40ef9e9c2dc894a1b1a76e463a2ddd3cdf8c4c0d0"
+    },
+    {
+      "path": "styles.css",
+      "bytes": 25262,
+      "sha256": "0735c1ab80cf9df79c41f8abaf8ee20576d039cdd27c233ae9dca40e554c26c8"
+    },
+    {
+      "path": "vendor/LICENSE-tailwindcss.txt",
+      "bytes": 1071,
+      "sha256": "60e0b68c0f35c078eef3a5d29419d0b03ff84ec1df9c3f9d6e39a519a5ae7985"
+    },
+    {
+      "path": "vendor/fonts/OFL-baloo2.txt",
+      "bytes": 4384,
+      "sha256": "ad09b05dc8bc678c9daf7c4c5f7ef1f55e5726127f4330b2e98e40b9dffcb860"
+    },
+    {
+      "path": "vendor/fonts/OFL-plusjakartasans.txt",
+      "bytes": 4402,
+      "sha256": "995c7199cab65954f545996326755daee7b63cc6b42b06c13da1f9502ab08a99"
+    },
+    {
+      "path": "vendor/fonts/font_076831b98043.woff",
+      "bytes": 30472,
+      "sha256": "60939c762109c0f44a1a6071c75d5417f69c75f45a9a965d79420b3fde7d0c8a"
+    },
+    {
+      "path": "vendor/fonts/font_32971ad79769.woff",
+      "bytes": 31456,
+      "sha256": "e80230574a8cd522c95be60df2721afeb71959d4c7bdfbfc884a127fcaea4ef4"
+    },
+    {
+      "path": "vendor/fonts/font_393259b936ba.woff",
+      "bytes": 160736,
+      "sha256": "d10daa964d7ac32738afe67646f359149e243d72610aabac5deb7e71feeba829"
+    },
+    {
+      "path": "vendor/fonts/font_50357df108c5.woff",
+      "bytes": 31260,
+      "sha256": "210dfa271c78a319f8b6bb2da84428e3bf2e887afe616b3eec7d789fa38f92dc"
+    },
+    {
+      "path": "vendor/fonts/font_99a6754d6cc3.woff",
+      "bytes": 161768,
+      "sha256": "7e9f07b49830a99ade28386bca98f23910223358621292bfd70b9d5c63c1ceb7"
+    },
+    {
+      "path": "vendor/fonts/font_b4fc14ec283d.woff",
+      "bytes": 31400,
+      "sha256": "0e3dd817e1a83539d84e31ef82e0b6eb2259239c05819529fdacf2b4f958a6c6"
+    },
+    {
+      "path": "vendor/fonts/font_db932b3668b6.woff",
+      "bytes": 147956,
+      "sha256": "8303ae5d35d2d64c962ad482662f8ee92c039435e6c999f09d636b875571655d"
+    },
+    {
+      "path": "vendor/fonts.css",
+      "bytes": 1174,
+      "sha256": "4bbdf2d4290ac8d13bd36cc50a6219d79cbb7091c1118fa548b23941934939f8"
+    }
+  ]
+}

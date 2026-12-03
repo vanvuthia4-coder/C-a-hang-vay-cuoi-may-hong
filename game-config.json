@@ -1,10 +1,9 @@
 {
-  "version": "v4.0.0",
-  "pin": "2026",
-  "notes": "Bản v4.0.0: Tích hợp trọn bộ 3 giao diện mới (Mặt tiền Nhấn để vào, Nội thất rách nát Ngày 1 thật, Phòng Phối Đồ tủ trượt dọc bên phải kèm 20 ảnh váy & phụ kiện tách nền thật từ 4 bộ sưu tập), trang Đăng nhập lưu tiến trình và cân bằng tỷ lệ 74px.",
+  "version": "v5.0.0",
+  "notes": "Một Ngày Làm Chủ Tiệm: ca 90 giây, tạm dừng menu, tiếp tục ca, phòng thử FIFO, nâng cấp nhân viên có hiệu lực, catwalk 1 thưởng/ngày, hướng dẫn và mục tiêu, bản lưu đầy đủ.",
   "balance": {
     "startCoins": 120,
-    "shiftSec": 65,
+    "shiftSec": 90,
     "day1Guests": 4,
     "guestStep": 2,
     "coupleMult": 2.0,
@@ -20,7 +19,12 @@
       90,
       220,
       420
-    ]
+    ],
+    "catwalkWinReward": 180,
+    "catwalkConsolationReward": 35,
+    "catwalkRewardsPerDay": 1,
+    "patienceSec": 28,
+    "fittingSec": 5
   },
   "dresses": [
     {
