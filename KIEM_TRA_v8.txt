@@ -1,0 +1,60 @@
+KIỂM TRA TIỆM VÁY CƯỚI MÂY HỒNG — v8.0.0
+Ngày đóng gói: 04/12/2026
+
+KẾT QUẢ: 76/76 KIỂM TRA TỰ ĐỘNG ĐẠT
+
+- 37/37 kiểm thử tích hợp game, thao tác DOM, poster và cốt truyện.
+- 25/25 kiểm thử lưu, nhập và khôi phục tiến trình.
+- 14/14 kiểm thử phối đồ và chấm điểm.
+- Không ghi nhận lỗi runtime trong suite tích hợp.
+- Mã runtime trong gói khớp SHA-256 của bộ mã đã kiểm thử.
+- Cú pháp 5 tệp JavaScript hợp lệ; stylesheet mới được kiểm tra cú pháp.
+
+POSTER VÀ TRUYỆN
+
+- Login và mặt tiền cùng trỏ tới poster-v8.png, dùng object-fit: contain.
+- Nút Chơi ngay hoạt động, lớp poster thực sự ẩn sau khi vào game.
+- Form thu gọn vẫn đăng ký, kiểm tra sai mật khẩu và mở đúng hồ sơ.
+- 15 cảnh truyện hiển thị qua 9 khung tranh: 6 mở đầu và 3 tranh chương.
+- Ghi nhận drawImage xác nhận đúng sourceRect và tỉ lệ từng khung.
+- Vùng tiêu đề/chú thích của bảng tranh không bị lẫn vào tranh từng cảnh.
+- Tỉ lệ canvas ổn định khi đang tải; khi ảnh lỗi vẫn đọc được lời kể,
+  chuyển trang và đóng truyện.
+- Truyện được thêm vào DOM như văn bản, không diễn giải thành HTML.
+- Đọc lại truyện tạm dừng ca, rồi trở lại đúng màn hình và tiến trình.
+- Chương cần đúng điều kiện/tim; đọc lại chương đã mở không trừ tim.
+- Một chương có 3 cảnh văn bản dùng chung 1 tranh chủ đề.
+
+GIỮ TIẾN TRÌNH VÀ GAMEPLAY
+
+- Bản lưu được tạo bằng mã v7 thật đã được mở lại bằng mã v8.
+- Giữ ngày, Xu, tim, thời gian, nhân viên, trang phục, tên và chương đã mở.
+- progress.js, fashion.js, fashion-preview.js giữ nguyên từng byte so với v7.
+- Schema lưu vẫn là 6; tên khóa dữ liệu và cơ chế xuất/nhập không đổi.
+- Các hồi quy về ca chơi, khách, hàng chờ, thanh toán, album, nhiệm vụ,
+  bộ đồ đã chốt và phần thưởng Catwalk đều đạt.
+
+GITHUB PAGES VÀ ĐÓNG GÓI
+
+- index.html đặt ở đầu ZIP; có .nojekyll.
+- Các URL tài nguyên và cấu hình được kiểm tra dưới đường dẫn repository.
+- Không có tài nguyên chạy bắt buộc phải tải từ CDN.
+- CSS/JS có ?v=8; ba ảnh mới có tên riêng chứa v8.
+- Ba PNG hợp lệ và khớp hoàn toàn ảnh gốc được tạo trong cuộc trò chuyện.
+- Font dự phòng và giấy phép đi kèm; Times New Roman dùng khi có trên máy.
+- ZIP kiểm tra CRC, không trùng tên, không có đường dẫn tuyệt đối hoặc ../.
+- Mọi tệp được đối chiếu kích thước và SHA-256 với manifest.json.
+- Không đóng gói node_modules, thông tin đăng nhập hay dữ liệu người chơi.
+
+GIỚI HẠN XÁC MINH
+
+Suite tích hợp dùng jsdom và các handler thực; đồ họa, âm thanh, mạng và
+đồng hồ khung hình được mô phỏng. Lệnh vẽ dùng kích thước PNG thật để
+kiểm tra tọa độ. Đây không phải kiểm thử hình ảnh của trình duyệt thật.
+
+Đã kiểm tra mã CSS bố cục và xem trực tiếp ảnh gốc. Chưa kiểm thử thao tác
+hoặc bố cục hoàn chỉnh trên điện thoại/trình duyệt thật vì môi trường
+không cho mở bản xem trước local. Không khẳng định đã kiểm thử thiết bị.
+
+Gói cập nhật được tạo để tải lên GitHub; chưa được đẩy lên repository
+và chưa xác minh triển khai công khai của phiên bản v8.
