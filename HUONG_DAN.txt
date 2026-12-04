@@ -1,0 +1,42 @@
+MÂY HỒNG v11 — KHO VÁY VÀ BỘ SƯU TẬP
+
+CẬP NHẬT GAME TRÊN GITHUB PAGES
+1. Nếu muốn giữ bản sao, trong game cũ chọn Xếp hạng → Xuất bản lưu.
+2. Giải nén ZIP. Mở nhánh và thư mục đang xuất bản trang game của bạn.
+3. Tải index.html, ranking-config.js và GIAY_PHEP.txt vào cùng thư mục đang có index.html. Ảnh, phông chữ và mã game đã nhúng trong index.html.
+4. Commit, đợi Pages triển khai rồi mở lại trang. Màn chào có dòng “v11 · Kho váy và bộ sưu tập”.
+5. Bảng hạng trên cùng trình duyệt hoạt động ngay. Để các điện thoại/máy tính gửi điểm về cùng một bảng, triển khai máy chủ một lần theo phần dưới.
+
+CHƠI BẢN MỚI
+• Trước mỗi ca, nhập số chiếc muốn mua thêm của từng mẫu. Số 0 là giữ nguyên hàng đang có. Kiểm tra tổng tiền rồi nhấn “Xác nhận kho và mở cửa”. Trong ca có thể dùng nút Kho để bổ sung. Chiếc chưa bán được chuyển sang ngày sau.
+• Mua quyền dùng mẫu và nhập từng chiếc là hai khoản khác nhau. Đơn giá nhập một chiếc bằng 20% giá bán riêng của váy, làm tròn đến xu gần nhất. Nếu hết vốn và hết hàng, nhập chịu 1 chiếc váy trắng để tiếp tục. Tiền thiếu tự khấu trừ ở các đơn bán tiếp theo.
+• Chọn mẫu trên bục hoặc phối riêng cho khách. Mỗi lượt khách chọn một váy cho cô dâu, kể cả cặp đôi. Váy được giữ chỗ khi chốt mẫu, trừ một chiếc lúc thu tiền, được thả nếu khách từ chối. Khách đã trả tiền chờ đóng gói rồi xách túi rời tiệm.
+• Có 1 lượt yêu cầu phối đồ trong mỗi 10 lượt khách (khách đầu tiên là lượt hướng dẫn). Bộ đếm đi tiếp qua các ngày và qua lần mở game sau. Khoảng nghỉ giữa các đợt đến là 8–14 giây khi còn chỗ.
+• Ngày 5 mở Nhân viên, ngày 7 mở Nâng tiệm, ngày 10 mở Tủ váy. Nhận 100 kim cương ban đầu, 5 cho mỗi đơn hoàn tất và 20 khi nhận thưởng một mục tiêu.
+• 50 kim cương quay 1 lần, 500 quay 10 lần. Tủ thường có 20 mẫu 2–5★, tỷ lệ cơ bản lần lượt 55%, 30%, 12%, 3%. Sau 9 lượt chưa ra ít nhất 4★, lượt thứ 10 chắc chắn từ 4★.
+• Vòng sự kiện dùng 1 mẫu 6★ duy nhất mỗi 72 giờ theo thời gian thực. Năm mẫu xoay vòng theo thứ tự Nguyệt Liên, Thủy Triều Ngọc, Điệp Vũ Tử Đằng, Đêm Đèn Hội An, Dải Lụa Cực Quang. Chu kỳ bắt đầu lúc 00:00 ngày 04/12/2026 giờ Việt Nam. Các thiết bị có đồng hồ đúng sẽ thấy cùng một mẫu. Trong sự kiện, tỷ lệ cơ bản 6★ là 0,5%; các lượt còn lại chia theo tỷ lệ tủ thường. Mốc bảo đảm 4★ tính riêng từng tủ. Nếu chưa ra 6★ sau 99 lượt sự kiện, lượt thứ 100 chắc chắn nhận mẫu giới hạn đang hiện. Tiến độ sự kiện giữ sang đợt mới.
+• Trong cùng hạng 2–5★, ưu tiên mẫu chưa sở hữu. Khi hết mẫu mới hoặc quay trùng mẫu 6★, nhận 15 xu × số sao. Chạm kết quả để thử mẫu, lưu lên bục rồi vào Kho để nhập số chiếc muốn bán. Bộ sưu tập có đủ 25 mẫu mới ngoài 8 mẫu cũ.
+• Hồ sơ cũ giữ ngày, xu, mẫu và điểm xếp hạng đang có. Ca cũ đang dở được giữ đủ hàng cho các đơn đã chốt trước khi nâng cấp. Bản v11 xuất bản lưu định dạng 10.
+
+BẬT BẢNG HẠNG TRỰC TUYẾN
+Chỉ chủ game thực hiện một lần. Cần tài khoản Cloudflare có Workers và D1. Điểm số nằm trong cơ sở dữ liệu của bạn. Thư mục bang-xep-hang chứa mã dịch vụ; việc chỉ chép thư mục đó lên GitHub Pages chưa chạy máy chủ.
+
+Cách dùng dòng lệnh trên máy tính đã có Node.js và npm
+1. Mở terminal trong thư mục bang-xep-hang đã giải nén. Chạy:
+   npx wrangler login
+   npx wrangler d1 create may-hong-ranking
+2. Chép database_id nhận được vào chỗ DIEN_DATABASE_ID trong wrangler.toml. Giữ tên binding là DB. GAME_ORIGIN đã điền cho https://vanvuthia4-coder.github.io (origin chỉ gồm giao thức và tên miền). Nếu trang dùng tên miền khác, đổi giá trị này.
+3. Tạo bảng dữ liệu và triển khai Worker:
+   npx wrangler d1 execute may-hong-ranking --remote --file=./schema.sql
+   npx wrangler deploy
+4. Mở URL Worker vừa nhận, thêm /scores ở cuối. Bảng mới trả về [].
+5. Sửa ranking-config.js của game, điền URL HTTPS của Worker giữa hai dấu ngoặc kép, bỏ phần /scores. Ví dụ về định dạng:
+   window.MAY_HONG_RANK_API = "https://may-hong-ranking.TEN-TAI-KHOAN.workers.dev";
+   Cập nhật tệp đó trên GitHub Pages rồi làm mới game.
+6. Trên hai trình duyệt, vào Xếp hạng, điền hai tên tiệm khác nhau rồi bấm “Đăng điểm trực tuyến”. Mở lại bảng để thấy cả hai tên. Sau khi đăng ký, điểm cập nhật vào cuối mỗi ca hoặc khi bấm đăng lại. Khi mất mạng, game hiện bảng trên thiết bị và có thể thử gửi lại.
+
+Quy tắc tính điểm
++10 điểm/đơn hoàn thành, thêm 5 điểm nếu đúng phong cách khách thích. Bảng chung xếp tối đa 100 tiệm theo kỷ lục điểm mỗi hồ sơ. Hai tên trùng vẫn là hai tiệm riêng. Dịch vụ lưu tên hiển thị, điểm và mã định danh đã băm. Mật khẩu và bản lưu game không được gửi. Danh tính bảng hạng gắn với hồ sơ trên trình duyệt đó; bản xuất tiến trình không chứa khóa gửi điểm. Bảng dùng điểm do game trên thiết bị báo về, phù hợp để so thành tích giữa người chơi.
+
+Tài liệu triển khai chính thức
+https://developers.cloudflare.com/d1/get-started/

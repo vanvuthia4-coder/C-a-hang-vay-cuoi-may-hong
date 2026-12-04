@@ -1,0 +1,9 @@
+name = "may-hong-ranking"
+main = "worker.mjs"
+compatibility_date = "2025-05-01"
+[vars]
+GAME_ORIGIN = "https://vanvuthia4-coder.github.io"
+[[d1_databases]]
+binding = "DB"
+database_name = "may-hong-ranking"
+database_id = "DIEN_DATABASE_ID"
