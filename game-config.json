@@ -1,13 +1,12 @@
 {
-  "version": "v5.0.0",
-  "notes": "Một Ngày Làm Chủ Tiệm: ca 90 giây, tạm dừng menu, tiếp tục ca, phòng thử FIFO, nâng cấp nhân viên có hiệu lực, catwalk 1 thưởng/ngày, hướng dẫn và mục tiêu, bản lưu đầy đủ.",
+  "version": "v6.0.0",
+  "notes": "Ý tưởng 2: Thiết kế cho từng cô dâu. Yêu cầu riêng theo phong cách/địa điểm/ngân sách; phối váy-tóc-voan thật; chấm điểm minh bạch; bộ đã duyệt cố định theo đơn; album cô dâu và câu chuyện mở bằng tim. Giữ cơ chế quản lý cửa tiệm của v5.",
   "balance": {
     "startCoins": 120,
     "shiftSec": 90,
     "day1Guests": 4,
     "guestStep": 2,
     "coupleMult": 2.0,
-    "setBonus": 25,
     "podiumCosts": [
       0,
       80,

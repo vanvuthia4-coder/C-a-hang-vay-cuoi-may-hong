@@ -121,12 +121,12 @@
   const STAFF_DEFS = [
     { id: 'st0', idx: 0, role: 'cashier', name: 'Khánh Linh', cost: 70,  desc: 'Tự động thu tiền tại quầy (+30% tốc độ)' },
     { id: 'st1', idx: 1, role: 'cashier', name: 'Quang Minh', cost: 140, desc: 'Tự động thu tiền siêu tốc + 25% Tip +20 Xu' },
-    { id: 'st2', idx: 2, role: 'server',  name: 'Mai Phương', cost: 85,  desc: 'Tự động đón & dẫn khách đi chọn váy' },
-    { id: 'st3', idx: 3, role: 'server',  name: 'Thảo Vy',    cost: 165, desc: 'Tự động đón khách + mời trà (+1 💖/đơn)' },
-    { id: 'st4', idx: 4, role: 'model',   name: 'Bảo Trâm',   cost: 0,   desc: 'Người mẫu khởi đầu · Dễ thương', pref: 'cc' },
+    { id: 'st2', idx: 2, role: 'server',  name: 'Mai Phương', cost: 85,  desc: 'Tự tư vấn bộ phù hợp nhất trên các bục' },
+    { id: 'st3', idx: 3, role: 'server',  name: 'Thảo Vy',    cost: 165, desc: 'Chọn bộ trên bục · mời trà (+1 💖/đơn)' },
+    { id: 'st4', idx: 4, role: 'model',   name: 'Bảo Trâm',   cost: 0,   desc: 'Người mẫu khởi đầu · Hợp phong cách Công chúa', pref: 'cc' },
     { id: 'st5', idx: 5, role: 'model',   name: 'Ngọc Lan',   cost: 85,  desc: 'Chuyên Thanh lịch · +15% Xu bán váy', pref: 'tl' },
     { id: 'st6', idx: 6, role: 'model',   name: 'Yến Nhi',    cost: 135, desc: 'Chuyên Bãi biển · Khách ghé nhanh hơn', pref: 'bb' },
-    { id: 'st7', idx: 7, role: 'model',   name: 'Minh Thư',   cost: 210, desc: 'Người mẫu sàn diễn · +10% điểm Catwalk', pref: 'bb' },
+    { id: 'st7', idx: 7, role: 'model',   name: 'Minh Thư',   cost: 210, desc: 'Chuyên sàn diễn · điểm Người mẫu cao hơn', pref: 'bb' },
     { id: 'st8', idx: 8, role: 'model',   name: 'Thu Hà',     cost: 290, desc: 'Duyên dáng cặp đôi · +25% Xu cặp đôi', pref: 'cc' },
     { id: 'st9', idx: 9, role: 'model',   name: 'Hoàng Yến',  cost: 420, desc: 'Chuyên Hoàng gia 5★ · +35% Xu', pref: 'hg' }
   ];
@@ -180,6 +180,11 @@
     catwalkRewardDay: -1,
     catwalkPending: null,
 
+    // Bridal design update v6
+    bridalAlbum: [],
+    unlockedStories: [],
+    fashionHelpSeen: false,
+
     // Shift runtime
     running: false,
     timeLeft: 90,
@@ -208,7 +213,7 @@
   // One authoritative shift state. Opening a screen never starts a new shift.
   const PAUSE_PANELS = ['overlayLogin', 'overlayIntro', 'overlayExterior', 'overlayDayEnd',
     'modalDressUp', 'modalStaff', 'modalDecor', 'modalCatwalk', 'modalRank',
-    'modalMissions', 'modalHelp', 'modalPause', 'modalImport'];
+    'modalMissions', 'modalHelp', 'modalPause', 'modalImport', 'modalBrideOrder', 'modalAlbum'];
   let storageAvailable = true;
   let protectedSaveKey = null;
   let pendingImport = null;
@@ -326,6 +331,7 @@
     const customer = state.customers.filter(c => c.phase === phase)
       .sort((a,b) => (a.queueOrder || a.id) - (b.queueOrder || b.id))[0];
     if (!customer) return;
+    if (kind !== 'pay') { openBrideOrder(customer); sfxClick(); return; }
     state.owner.tx = customer.x;
     state.owner.ty = kind === 'pay' ? 0.24 : customer.y;
     state.owner.task = kind;
@@ -342,6 +348,7 @@
     const finished = missions.filter(m => m.value >= m.target).length;
     const unclaimed = missions.filter(m => m.value >= m.target && !state.missionClaimed.includes(m.id)).length;
     setText('btnMissions', '🎯 ' + finished + '/3 mục tiêu' + (unclaimed ? ' · Có thưởng!' : ''));
+    setText('btnAlbum', '📖 Album' + (state.bridalAlbum.length ? ' · ' + state.bridalAlbum.length : ''));
     document.getElementById('btnPause').disabled = !active;
     document.getElementById('serviceBar').classList.toggle('hidden', !active);
     const consult = state.customers.filter(c => c.phase === 'waitConsult').length;
@@ -356,7 +363,7 @@
       let title, text, action, enabled;
       if (state.tutorialStep === 'consult') {
         title = '1/3 · Đón vị khách đầu tiên';
-        text = consult ? 'Chạm khách có bong bóng hồng hoặc bấm Tư vấn để mời thử váy.'
+        text = consult ? 'Bấm Tư vấn, đọc yêu cầu rồi duyệt bộ váy trước khi mời khách thử.'
           : 'Khách đang ngắm váy. Chờ một chút để nghe lời nhờ tư vấn nhé.';
         action = consult ? '💬 Tư vấn khách' : 'Đang đón khách…';
         enabled = !!consult;
@@ -472,6 +479,7 @@
     try { localStorage.setItem(getSaveKey() + '_before_import', JSON.stringify(window.MayHongProgress.snapshot(state))); } catch (e) {}
     resetStateDefaults();
     Object.assign(state, incoming);
+    state.customers.forEach(ensureCustomerRequest);
     pendingImport = null;
     hideAllPanels();
     saveGame();
@@ -536,6 +544,8 @@
 
   function resetStateDefaults() {
     Object.assign(state, JSON.parse(JSON.stringify(DEFAULT_STATE)));
+    brideOrderId = null;
+    fashionDraft = null;
     autosaveElapsed = 0;
     pendingImport = null;
     protectedSaveKey = null;
@@ -548,6 +558,7 @@
       if (!raw) return;
       const parsed = window.MayHongProgress.parse(raw);
       Object.assign(state, parsed.state);
+      state.customers.forEach(ensureCustomerRequest);
       if (parsed.legacy && !localStorage.getItem(getSaveKey() + '_v4_backup')) {
         localStorage.setItem(getSaveKey() + '_v4_backup', raw);
       }
@@ -624,59 +635,20 @@
   }
 
   function evaluateOutfit(outfit) {
-    const mode = outfit.mode || 'full';
-    const dObj = WARDROBE.dress.find(x => x.id === outfit.dress) || WARDROBE.dress[0];
-    const tObj = WARDROBE.top.find(x => x.id === outfit.top) || WARDROBE.top[0];
-    const sObj = WARDROBE.skirt.find(x => x.id === outfit.skirt) || WARDROBE.skirt[0];
-    const hObj = WARDROBE.hair.find(x => x.id === outfit.hair) || WARDROBE.hair[0];
-    const vObj = WARDROBE.veil.find(x => x.id === outfit.veil) || WARDROBE.veil[0];
-    const mainStyle = mode === 'mix' ? (sObj.style !== 'simple' ? sObj.style : tObj.style) : dObj.style;
-    const isFullSet = (mainStyle !== 'simple');
-    const isMixedCustom = !isFullSet && (mode === 'mix' || hObj.style !== mainStyle || vObj.style !== mainStyle);
-    const st = STYLES[mainStyle] || STYLES.simple;
-    const mixBonus = isMixedCustom ? 15 : 0;
-    return { mode, styleId: mainStyle, style: st, isFullSet, isMixedCustom, basePay: Math.round(st.pay * (isFullSet ? 1.25 : 1)) + mixBonus };
+    const normalized = window.MayHongFashion.normalizeOutfit(outfit || {});
+    const item = WARDROBE.dress.find(d => d.id === normalized.dress) || WARDROBE.dress[0];
+    const style = STYLES[item.style];
+    const hair = WARDROBE.hair.find(h => h.id === normalized.hair) || WARDROBE.hair[0];
+    const veil = WARDROBE.veil.find(v => v.id === normalized.veil) || WARDROBE.veil[0];
+    const fullSet = hair.style === item.style && veil.style === item.style;
+    return {mode:'full',styleId:item.style,style,isFullSet:fullSet,isMixedCustom:!fullSet,
+      basePay:window.MayHongFashion.quote(normalized)};
   }
 
-  // True Multi-Layer Mix-and-Match Chibi Renderer (Draws individual Veil + Skirt/Dress + Top + Hair!)
   function drawLayeredModel(ctx, cx, bottomY, totalH, modelId, outfit) {
-    const ev = evaluateOutfit(outfit);
-    const stDef = STAFF_DEFS.find(x => x.id === modelId) || STAFF_DEFS[4];
-    // If wearing an exact Full Set of one of the 4 styles, draw its crisp unified showcase illustration
-    if (ev.isFullSet && ev.style.sprite && IMGS[ev.style.sprite] && IMGS[ev.style.sprite].complete) {
-      const im = IMGS[ev.style.sprite];
-      const dw = totalH * (im.naturalWidth / im.naturalHeight);
-      ctx.drawImage(im, cx - dw/2, bottomY - totalH, dw, totalH);
-      return;
-    }
-    const sc = totalH / 240;
-    const drawLayer = (imgObj, offsetX, offsetY, targetH) => {
-      if (!imgObj || !imgObj.complete || !imgObj.naturalWidth) return false;
-      const dw = targetH * (imgObj.naturalWidth / imgObj.naturalHeight);
-      ctx.drawImage(imgObj, cx + offsetX*sc - dw/2, bottomY - totalH + offsetY*sc, dw, targetH);
-      return true;
-    };
-    // 1. Veil behind head & shoulders
-    if (outfit.veil && outfit.veil !== 'v0' && ICON_IMGS[outfit.veil]) {
-      drawLayer(ICON_IMGS[outfit.veil], 0, 12, 195 * sc);
-    }
-    // 2. Base chibi head/body silhouette from staff sheet
-    drawGridSprite(ctx, IMGS.staff_10, 5, 2, stDef.idx, cx, bottomY, totalH * 1.05, 0, false);
-    // 3. Lower + Upper garment (Full Dress OR Mix-and-Match Skirt + Top!)
-    if (ev.mode === 'mix') {
-      if (outfit.skirt && outfit.skirt !== 's0' && ICON_IMGS[outfit.skirt]) {
-        drawLayer(ICON_IMGS[outfit.skirt], 0, 118, 124 * sc);
-      }
-      if (outfit.top && outfit.top !== 't0' && ICON_IMGS[outfit.top]) {
-        drawLayer(ICON_IMGS[outfit.top], 0, 88, 56 * sc);
-      }
-    } else if (outfit.dress && outfit.dress !== 'd0' && ICON_IMGS[outfit.dress]) {
-      drawLayer(ICON_IMGS[outfit.dress], 0, 82, 160 * sc);
-    }
-    // 4. Custom Hairpiece on head
-    if (outfit.hair && outfit.hair !== 'h0' && ICON_IMGS[outfit.hair]) {
-      drawLayer(ICON_IMGS[outfit.hair], 0, 8, 92 * sc);
-    }
+    return window.MayHongPreview.draw(ctx, {x:cx-totalH/3,y:bottomY-totalH,
+      width:totalH*2/3,height:totalH,outfit,icons:ICON_IMGS,modelId,
+      level:state.hiredStaff[modelId] || 1,showPodium:false});
   }
 
   // Exact Aspect-Ratio Sprite Helpers (NEVER stretches or distorts chibi proportions!)
@@ -890,7 +862,7 @@
     if (m.role === 'server') {
       return 'Tư vấn: ' + sec(m.consultSeconds) + ' · Dẫn khách +' + Math.round((m.walkSpeed / 0.30 - 1) * 100) + '%' + (m.heartBonus ? ' · +1 tim/đơn' : '');
     }
-    let text = 'Xu trên bục +' + Math.round(m.saleBonus * 100) + '% · Catwalk +' + Math.round(m.catwalkBonus * 100) + '%';
+    let text = 'Xu bán váy +' + Math.round(m.saleBonus * 100) + '% · Điểm Người mẫu tăng theo cấp (tối đa 15)';
     if (m.coupleBonus) text += ' · Đơn cặp đôi +' + Math.round(m.coupleBonus * 100) + '%';
     if (m.arrivalBonus) text += ' · Đứng bục: khách đến nhanh +' + Math.round(m.arrivalBonus * 100) + '%';
     return text;
@@ -966,6 +938,7 @@
 
   function consultCustomer(c, manual) {
     if (!c || c.phase !== 'waitConsult' || c.paid || c.lost) return false;
+    prepareCustomerLook(c);
     c.consulted = true;
     c.emotionIdx = 0;
     if (manual && (state.hiredStaff.st2 || state.hiredStaff.st3)) c.manualBonus = (c.manualBonus || 0) + 15;
@@ -979,10 +952,12 @@
 
   function completeCheckout(c, cashierId, manualBonus) {
     if (!c || c.phase !== 'waitPay' || c.paid || c.lost) return false;
-    const modelId = state.podiumModels[c.targetPodium];
-    const ev = modelId ? evaluateOutfit(getModelOutfit(modelId)) : evaluateOutfit({ dress: 'd0', hair: 'h0', veil: 'v0' });
-    const matched = c.pref === ev.styleId;
-    let pay = ev.basePay + (c.manualBonus || 0) + (manualBonus || 0);
+    const result = prepareCustomerLook(c);
+    if (!result || !result.accepted) { loseCustomer(c, result && result.feedback || 'Bộ váy chưa phù hợp yêu cầu'); return false; }
+    const modelId = c.assignedModelId;
+    const ev = evaluateOutfit(c.assignedOutfit);
+    const matched = c.request.style === ev.styleId;
+    let pay = c.quotePrice + (c.manualBonus || 0) + (manualBonus || 0);
     if (matched) pay *= 1.3;
     if (c.isCouple) pay *= 2;
     if (state.shopLevel >= 4) pay *= 1.25;
@@ -1006,6 +981,7 @@
     state.heartsToday += heartsGain;
     sfxCoin();
     state.floats.push({ x: 0.37, y: 0.21, text: '+' + pay + ' Xu · +' + heartsGain + '💖', life: 1.5 });
+    recordBridalAlbum(c, heartsGain);
     notifyManagement('checkout', { matched: matched, pay: pay, hearts: heartsGain, customer: c });
     saveGame();
     return true;
@@ -1072,8 +1048,11 @@
       phase: 'toPodium', manualBonus: 0, emotionIdx: 0,
       comment: '', pleased: true, timer: 0, triedStyle: 'simple', bob: Math.random() * 6,
       patience: maxPatience, maxPatience: maxPatience, queueOrder: nextServiceQueueOrder(),
-      consultWorker: null, cashierWorker: null, consulted: false, paid: false, lost: false
+      consultWorker: null, cashierWorker: null, consulted: false, paid: false, lost: false,
+      request:null,assignedOutfit:null,assignedModelId:null,fashionScore:0,quotePrice:0,
+      fashionFeedback:'',lookApproved:false,albumRecorded:false
     });
+    ensureCustomerRequest(state.customers[state.customers.length-1]);
     return true;
   }
 
@@ -1183,12 +1162,10 @@
       } else if (c.phase === 'fitting') {
         c.timer -= dt;
         if (c.timer <= 0) {
-          const modelId = state.podiumModels[c.targetPodium];
-          const ev = evaluateOutfit(getModelOutfit(modelId || 'st4'));
-          const pleasedChance = state.day === 1 || c.pref === ev.styleId || ev.style.stars >= 2 ? 0.96 : 0.65;
-          c.pleased = !!state.tutorialActive || Math.random() < pleasedChance;
+          const result = prepareCustomerLook(c);
+          c.pleased = !!result && result.accepted;
           c.emotionIdx = c.pleased ? 3 : 1;
-          c.comment = c.pleased ? 'Ưng ý rồi! Mình ra thanh toán nhé!' : 'Chưa hợp lắm, hẹn tiệm lần sau!';
+          c.comment = c.pleased ? 'Ưng ý ' + c.fashionScore + ' điểm! Mình ra thanh toán nhé!' : c.fashionFeedback;
           c.phase = 'react'; c.timer = 1.2;
         }
       } else if (c.phase === 'react') {
@@ -1486,7 +1463,7 @@
         if (c.phase === 'react' && c.pleased) { badgeBg = '#E9FCEB'; badgeBorder = '#4CAF50'; badgeColor = '#2E7D32'; }
         else if (c.phase === 'react' && !c.pleased) { badgeBg = '#FFF3E0'; badgeBorder = '#E6A13C'; badgeColor = '#8A5200'; }
       } else if (c.phase === 'waitConsult') {
-        badgeText = '💬 Thích ' + prefSt.name + ' · Tư vấn';
+        badgeText = '💬 ' + prefSt.name + ' · ≤' + (c.request ? c.request.budget : '…') + ' Xu';
         badgeBg = '#FFE4EF'; badgeBorder = '#D64B82'; badgeColor = '#A62B5C';
         showExpr = true;
       } else if (c.phase === 'waitBooth') {
@@ -1556,6 +1533,7 @@
       const c = state.customers[i];
       if ((c.phase === 'waitConsult' || c.phase === 'waitPay') && Math.hypot(cx - c.x, cy - (c.y - 0.05)) < 0.15) {
         sfxClick();
+        if (c.phase === 'waitConsult') { openBrideOrder(c); return; }
         state.owner.tx = c.x;
         state.owner.ty = c.phase === 'waitPay' ? 0.24 : c.y;
         state.owner.task = c.phase === 'waitPay' ? 'pay' : 'consult';
@@ -1634,95 +1612,431 @@
     }
   });
 
-  // MODAL: DRESS UP (5 TABS)
-  function openDressUpModal() {
+  // v6: real modular outfits and immutable bride orders.
+  const FASHION = window.MayHongFashion;
+  let brideOrderId = null;
+  let fashionDraft = null;
+  let albumLimit = 12;
+  let albumTab = 'photos';
+  const FASHION_STORIES = [
+    {id:'grandma', icon:'🧵', title:'Đường kim của bà', cost:10, required:1,
+      hint:'Hoàn thành 1 đơn hàng',
+      text:'Dưới đáy hộp chỉ, Minh Anh tìm thấy một mẩu giấy đã ngả màu: “Váy đẹp nhất là chiếc váy khiến cô dâu thấy mình là chính mình.” Bà từng khâu thêm một chiếc túi nhỏ vào váy cưới để khách mang theo ảnh mẹ. Minh Anh đặt mẩu giấy cạnh gương. Từ hôm nay, mỗi buổi tư vấn ở Mây Hồng bắt đầu bằng một câu hỏi: Bạn muốn nhớ điều gì nhất trong ngày cưới? '},
+    {id:'garden', icon:'🌷', title:'Lời hẹn trong vườn', cost:18, required:3,
+      hint:'Hoàn thành 3 đơn hàng',
+      text:'Một cô dâu mang đến tiệm nhành hoa nhỏ thay cho ảnh mẫu. Cô sẽ làm lễ trong khu vườn nơi hai người gặp nhau. Minh Anh chọn dáng váy nhẹ và voan vừa phải, để cô có thể tự tay cài hoa mà không vướng víu. Khi thử xong, cô dâu xoay một vòng rồi bật cười. Vài tuần sau, tiệm nhận được tấm thiệp có cánh hoa ép: “Cảm ơn vì đã nghe câu chuyện của mình.”'},
+    {id:'seaside', icon:'🐚', title:'Bức thư từ biển', cost:25, required:1, venue:'beach',
+      hint:'Hoàn thành 1 đơn cưới bên bờ biển',
+      text:'Ngày cưới được dời ra bãi biển sau một mùa mưa dài. Cô dâu lo gió sẽ làm tung khăn voan. Minh Anh thử tóc tết gọn, phụ kiện nhẹ và một chiếc váy đủ thoải mái để bước trên cát. Thư gửi về không có ảnh chụp tạo dáng; chỉ có hai dấu chân và dòng chữ: “Mình đã chạy thật nhanh tới người mình thương.” Minh Anh ghim lá thư lên bảng kỷ niệm của tiệm.'}
+  ];
+
+  function copyFashionOutfit(outfit) {
+    return Object.assign({top:'t0', skirt:'s0', mode:'full'}, FASHION.normalizeOutfit(outfit || {}), {mode:'full'});
+  }
+  function fashionModelName(id) {
+    return getStaffName(STAFF_DEFS.find(s => s.id === id) || STAFF_DEFS[4]);
+  }
+  function venueName(id) {
+    return ({garden:'Vườn hoa', beach:'Bờ biển', hall:'Sảnh tiệc', palace:'Cung điện'})[id] || 'Vườn hoa';
+  }
+  function ensureCustomerRequest(c) {
+    if (c.request) { c.pref = c.request.style; return c.request; }
+    const modelId = state.podiumModels[c.targetPodium] || 'st4';
+    const oldOrder = ['waitBooth','toBooth','fitting','react','toCashier','waitPay'].includes(c.phase);
+    if (oldOrder) {
+      // Orders already in service in v5 keep an affordable, matching request.
+      const outfit = copyFashionOutfit(c.assignedOutfit || getModelOutfit(modelId));
+      const style = evaluateOutfit(outfit).styleId;
+      c.request = {id:'continued-' + state.day + '-' + c.id, style,
+        venue:({simple:'garden', tl:'hall', cc:'hall', bb:'beach', hg:'palace'})[style],
+        budget:FASHION.quote(outfit) + 60, isCouple:!!c.isCouple,
+        brief:'Tiếp tục bộ váy đã chọn trong đơn hàng đang phục vụ.'};
+      c.assignedOutfit = outfit;
+      c.assignedModelId = modelId;
+    } else if (state.tutorialActive) {
+      c.request = {id:'first-bride-' + c.id, style:'simple', venue:'garden', budget:120,
+        isCouple:false, brief:'Mình muốn một chiếc váy giản dị cho lễ cưới nhỏ trong vườn. Bộ trắng có sẵn của tiệm rất hợp đó!'};
+    } else {
+      c.request = FASHION.requestFor(c, state.day);
+    }
+    c.pref = c.request.style;
+    return c.request;
+  }
+  function assessCustomerLook(c, outfit, modelId) {
+    return FASHION.evaluate(outfit, ensureCustomerRequest(c), modelId, state.hiredStaff[modelId] || 1);
+  }
+  function bestDisplayedLook(c) {
+    const ids = [...new Set(state.podiumModels.slice(0, state.unlockedPodiums).filter(id => id && state.hiredStaff[id]))];
+    if (!ids.length) ids.push('st4');
+    const options = ids.map(modelId => {
+      const outfit = copyFashionOutfit(getModelOutfit(modelId));
+      return {modelId, outfit, result:assessCustomerLook(c, outfit, modelId)};
+    });
+    options.sort((a,b) => Number(b.result.accepted) - Number(a.result.accepted) ||
+      Number(b.result.withinBudget) - Number(a.result.withinBudget) || b.result.score - a.result.score);
+    return options[0];
+  }
+  function lockCustomerLook(c, outfit, modelId, requireApproval) {
+    if (!c || c.paid || c.lost || !state.hiredStaff[modelId]) return false;
+    const selected = copyFashionOutfit(outfit);
+    if (['dress','hair','veil'].some(slot => !state.unlockedItems.includes(selected[slot]))) return false;
+    const result = assessCustomerLook(c, selected, modelId);
+    if (requireApproval && !result.accepted) return false;
+    c.assignedOutfit = selected;
+    c.assignedModelId = modelId;
+    c.fashionScore = result.score;
+    c.quotePrice = result.quote;
+    c.fashionFeedback = result.feedback;
+    c.lookApproved = !!result.accepted;
+    return result;
+  }
+  function prepareCustomerLook(c) {
+    ensureCustomerRequest(c);
+    if (c.assignedOutfit && c.assignedModelId) {
+      if (Number.isFinite(c.fashionScore) && c.fashionScore > 0) {
+        // An approved quote and fitting score are part of this order, not the live podium.
+        return {score:c.fashionScore, quote:c.quotePrice, feedback:c.fashionFeedback,
+          withinBudget:c.quotePrice <= c.request.budget, accepted:!!c.lookApproved,
+          styleId:evaluateOutfit(c.assignedOutfit).styleId,
+          stars:c.fashionScore >= 90 ? 3 : c.fashionScore >= 75 ? 2 : c.fashionScore >= 65 ? 1 : 0};
+      }
+      return lockCustomerLook(c, c.assignedOutfit, c.assignedModelId, false);
+    }
+    const best = bestDisplayedLook(c);
+    return lockCustomerLook(c, best.outfit, best.modelId, false);
+  }
+  function dispatchConsult(c) {
+    if (!c || c.phase !== 'waitConsult' || c.paid || c.lost) return false;
+    state.owner.tx = c.x;
+    state.owner.ty = c.y;
+    state.owner.task = 'consult';
+    state.owner.targetCustId = c.id;
+    return true;
+  }
+  function requestMarkup(c) {
+    const req = ensureCustomerRequest(c);
+    return '<div class="fashion-brief-tags"><span>♡ ' + escapeHtml(STYLES[req.style].name) +
+      '</span><span>⌂ ' + venueName(req.venue) + '</span><span>≤ ' + req.budget +
+      ' Xu/bộ</span></div><p>' + escapeHtml(req.brief) + '</p>' +
+      (c.isCouple ? '<small>Đơn cặp đôi · ngân sách tính cho mỗi bộ; doanh thu đơn ×2.</small>' : '');
+  }
+  function renderScore(targetId, result, isBride) {
+    const box = document.getElementById(targetId);
+    box.innerHTML = '';
+    const summary = document.createElement('div');
+    summary.className = 'fashion-score-head';
+    const label = document.createElement('strong');
+    label.textContent = (isBride ? 'Độ phù hợp ' : 'Catwalk hôm nay ') + result.score + '/100';
+    const price = document.createElement('span');
+    price.textContent = isBride ? (result.withinBudget ? '✓ Đúng ngân sách' : 'Vượt ngân sách') : 'Xem từng tiêu chí';
+    price.className = isBride && !result.withinBudget ? 'fashion-warning' : '';
+    summary.append(label, price);
+    box.appendChild(summary);
+    (result.breakdown || []).forEach(part => {
+      const row = document.createElement('div');
+      row.className = 'fashion-score-row';
+      const name = document.createElement('span');
+      name.textContent = part.label;
+      const meter = document.createElement('span');
+      meter.className = 'fashion-score-track';
+      const fill = document.createElement('i');
+      fill.style.width = Math.max(0, Math.min(100, part.score / (part.max || 1) * 100)) + '%';
+      meter.appendChild(fill);
+      const value = document.createElement('b');
+      value.textContent = part.score + '/' + part.max;
+      row.append(name, meter, value);
+      box.appendChild(row);
+    });
+    const feedback = document.createElement('p');
+    feedback.className = 'fashion-feedback';
+    feedback.textContent = result.feedback;
+    box.appendChild(feedback);
+  }
+  function drawFashionPreview(canvasId, outfit, modelId, height) {
+    const can = typeof canvasId === 'string' ? document.getElementById(canvasId) : canvasId;
+    if (!can) return;
+    can.width = 220;
+    can.height = height || 280;
+    const ctx = can.getContext('2d');
+    ctx.clearRect(0,0,can.width,can.height);
+    drawLayeredModel(ctx,110,can.height - 9,can.height - 20,modelId,outfit);
+  }
+  function openBrideOrder(c) {
+    if (typeof c === 'number') c = state.customers.find(x => x.id === c);
+    if (!c || c.phase !== 'waitConsult' || c.paid || c.lost) return false;
+    brideOrderId = c.id;
+    const best = bestDisplayedLook(c);
+    setText('brideOrderTitle', 'Hẹn với ' + c.name);
+    document.getElementById('brideOrderBrief').innerHTML = requestMarkup(c);
+    setText('brideOrderLookName', 'Bộ đang trưng bày của ' + fashionModelName(best.modelId));
+    setText('brideOrderPrice', 'Báo giá bộ này: ' + best.result.quote + ' Xu');
+    drawFashionPreview('brideOrderCanvas',best.outfit,best.modelId,230);
+    renderScore('brideOrderScore',best.result,true);
+    document.getElementById('btnApproveBrideLook').disabled = !best.result.accepted;
+    document.getElementById('brideOrderHint').classList.toggle('hidden', state.fashionHelpSeen);
+    document.getElementById('modalBrideOrder').classList.remove('hidden');
+    updateHUD();
+    return true;
+  }
+  function approveBrideLook() {
+    const c = state.customers.find(x => x.id === brideOrderId && x.phase === 'waitConsult');
+    if (!c) return false;
+    const best = bestDisplayedLook(c);
+    if (!lockCustomerLook(c,best.outfit,best.modelId,true)) return false;
+    state.fashionHelpSeen = true;
+    document.getElementById('modalBrideOrder').classList.add('hidden');
+    brideOrderId = null;
+    dispatchConsult(c);
+    saveGame();
+    updateHUD();
+    return true;
+  }
+  function openDressUpModal(customerId) {
+    const c = typeof customerId === 'number' ? state.customers.find(x => x.id === customerId && x.phase === 'waitConsult') : null;
+    brideOrderId = c ? c.id : null;
+    if (c) {
+      const best = bestDisplayedLook(c);
+      state.duModelId = best.modelId;
+      fashionDraft = copyFashionOutfit(c.assignedOutfit || best.outfit);
+      document.getElementById('modalBrideOrder').classList.add('hidden');
+    } else fashionDraft = copyFashionOutfit(getModelOutfit(state.duModelId || 'st4'));
+    if (!['dress','hair','veil'].includes(state.duTab)) state.duTab = 'dress';
     document.getElementById('modalDressUp').classList.remove('hidden');
     renderDressUp();
+    updateHUD();
   }
-
+  function changeFashionModel(id) {
+    if (!state.hiredStaff[id]) return;
+    state.duModelId = id;
+    if (brideOrderId === null) fashionDraft = copyFashionOutfit(getModelOutfit(id));
+    renderDressUp();
+  }
+  function selectFashionItem(slot, id) {
+    const item = (WARDROBE[slot] || []).find(x => x.id === id);
+    if (!item || !['dress','hair','veil'].includes(slot) || !fashionDraft) return false;
+    if (!state.unlockedItems.includes(id)) {
+      if (state.coins < item.cost) { showToast('Cần ' + item.cost + ' Xu để mở món này.'); return false; }
+      state.coins -= item.cost;
+      state.unlockedItems.push(id);
+      saveGame();
+      showToast('Đã mở ' + item.name + ' · dùng lại miễn phí.');
+      sfxCoin();
+    }
+    fashionDraft[slot] = id;
+    fashionDraft.mode = 'full';
+    updateHUD();
+    renderDressUp();
+    return true;
+  }
   function renderDressUp() {
-    const hiredModels = STAFF_DEFS.filter(s => s.role === 'model' && state.hiredStaff[s.id]);
-    if (!hiredModels.some(m => m.id === state.duModelId)) state.duModelId = hiredModels[0].id;
-
+    const models = STAFF_DEFS.filter(s => s.role === 'model' && state.hiredStaff[s.id]);
+    if (!models.some(m => m.id === state.duModelId)) state.duModelId = models[0].id;
+    if (!fashionDraft) fashionDraft = copyFashionOutfit(getModelOutfit(state.duModelId));
+    const c = state.customers.find(x => x.id === brideOrderId && x.phase === 'waitConsult');
     const picker = document.getElementById('dressUpModelPicker');
     picker.innerHTML = '';
-    hiredModels.forEach(m => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'tab-pill rounded-xl px-2.5 py-1 text-xs font-display font-bold shrink-0 cursor-pointer ' + (state.duModelId === m.id ? 'active' : '');
-      b.textContent = getStaffName(m);
-      b.addEventListener('click', () => { sfxClick(); state.duModelId = m.id; renderDressUp(); });
-      picker.appendChild(b);
+    models.forEach(m => {
+      const option = document.createElement('option');
+      option.value = m.id;
+      option.textContent = getStaffName(m) + ' · cấp ' + state.hiredStaff[m.id];
+      option.selected = state.duModelId === m.id;
+      picker.appendChild(option);
     });
-
-    const mDef = STAFF_DEFS.find(x => x.id === state.duModelId);
-    const outfit = getModelOutfit(state.duModelId);
-    const ev = evaluateOutfit(outfit);
-
-    const podIdx = state.podiumModels.indexOf(state.duModelId);
-    const mName = getStaffName(mDef);
-    document.getElementById('dressUpModelInfo').textContent = 'Đang phối cho: ' + mName + (podIdx >= 0 ? ' · Bục ' + (podIdx+1) : ' · Chưa lên bục');
-    document.getElementById('inputRenameModel').value = mName;
-    document.getElementById('previewStyleBadge').textContent = ev.style.name + ' ' + '★'.repeat(ev.style.stars) + ' · ' + ev.basePay + ' Xu/đơn';
-    document.getElementById('previewSetBonus').textContent = ev.isFullSet ? '✨ Trọn bộ ' + ev.style.name + ' (+25% Xu)!' : 'Chọn một bộ váy cưới bên phải để thay ngay!';
-    document.getElementById('previewSummary').textContent = 'Giá bán: ' + ev.basePay + ' Xu';
-
-    // Draw Live Real Chibi Preview
-    const pCan = document.getElementById('dressPreviewCanvas');
-    const pCtx = pCan.getContext('2d');
-    pCan.width = 220; pCan.height = 280;
-    pCtx.clearRect(0, 0, 220, 280);
-    drawLayeredModel(pCtx, 110, 268, 246, state.duModelId, outfit);
-
-    // Highlight active tab
+    const modelName = fashionModelName(state.duModelId);
+    const ev = evaluateOutfit(fashionDraft);
+    const result = c ? assessCustomerLook(c,fashionDraft,state.duModelId) :
+      FASHION.evaluateCatwalk(fashionDraft,CATWALK_THEMES[(state.day-1)%4],state.duModelId,state.hiredStaff[state.duModelId]);
+    setText('dressUpTitle',c ? 'Phối đồ cho ' + c.name : 'Xưởng phối đồ');
+    const brief = document.getElementById('dressUpBrief');
+    brief.classList.toggle('hidden',!c);
+    if (c) brief.innerHTML = requestMarkup(c);
+    setText('dressUpModelInfo',modelName + ' · ' + STAFF_DEFS.find(s => s.id === state.duModelId).desc);
+    document.getElementById('inputRenameModel').value = modelName;
+    setText('previewStyleBadge',ev.style.name);
+    setText('previewSummary',FASHION.quote(fashionDraft) + ' Xu / bộ');
+    setText('previewSetBonus',['dress','hair','veil'].map(slot => WARDROBE[slot].find(i=>i.id===fashionDraft[slot]).name).join(' · '));
+    setText('dressUpCoins',state.coins.toLocaleString('vi-VN') + ' Xu');
+    setText('btnAssignPodium',c ? 'Duyệt bộ & mời thử' : 'Lưu lên bục');
+    document.getElementById('btnAssignPodium').disabled = !!c && !result.accepted;
+    setText('dressUpActionHint',c ? 'Đạt ít nhất 65 điểm và đúng ngân sách để duyệt bộ.' : 'Chọn từng món, rồi lưu. Giá mở khóa chỉ trả một lần.');
+    drawFashionPreview('dressPreviewCanvas',fashionDraft,state.duModelId,280);
+    renderScore('dressUpScore',result,!!c);
     document.querySelectorAll('[data-du-tab]').forEach(t => {
-      t.classList.toggle('active', t.getAttribute('data-du-tab') === state.duTab);
+      const active = t.getAttribute('data-du-tab') === state.duTab;
+      t.classList.toggle('active',active);
+      t.setAttribute('aria-selected',String(active));
     });
-
-    // Full-Set Dress Grid only
-    state.duTab = 'dress';
     const grid = document.getElementById('dressUpItemsGrid');
     grid.innerHTML = '';
-    WARDROBE.dress.forEach(item => {
-      const unlocked = state.unlockedItems.includes(item.id);
-      const equipped = outfit[state.duTab] === item.id;
-      const st = STYLES[item.style];
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'rounded-xl p-2 text-left border-2 transition cursor-pointer ' +
-        (equipped ? 'border-[#D64B82] bg-[#FFE8F1]' : 'border-[#EBC7D6] bg-white');
-      const iconSrc = ITEM_ICONS[item.id];
-      const thumbHtml = iconSrc
-        ? '<div class="h-14 w-full flex items-center justify-center my-0.5"><img src="' + iconSrc + '" alt="' + item.name + '" class="max-h-14 max-w-full object-contain"></div>'
-        : '<div class="h-10 w-full flex items-center justify-center text-2xl my-0.5">🤍</div>';
-      btn.innerHTML =
-        '<div class="flex items-center justify-between text-[9px] font-bold" style="color:' + st.color + '">' +
-          '<span class="truncate">' + st.name + '</span><span>' + '★'.repeat(st.stars) + '</span>' +
-        '</div>' +
-        thumbHtml +
-        '<div class="font-display font-bold text-[10.5px] text-[#4A2C2A] leading-tight text-center line-clamp-2">' + item.name + '</div>' +
-        '<div class="text-[10px] font-bold mt-0.5 text-center ' + (unlocked ? 'text-[#2E7D32]' : 'text-[#7A4800]') + '">' +
-          (equipped ? '✓ Đang mặc' : unlocked ? 'Mặc ngay' : '🔒 ' + item.cost + ' Xu') +
-        '</div>';
-      btn.addEventListener('click', () => {
-        sfxClick();
-        if (!unlocked) {
-          if (state.coins < item.cost) {
-            showToast('Chưa đủ ' + item.cost + ' Xu để mở món này!');
-            return;
-          }
-          state.coins -= item.cost;
-          state.unlockedItems.push(item.id);
-          sfxWin();
-          showToast('Đã mở khóa "' + item.name + '"! ✨');
-        }
-        outfit.dress = item.id;
-        outfit.mode = 'full';
-        saveGame(); updateHUD(); renderDressUp();
-      });
-      grid.appendChild(btn);
+    WARDROBE[state.duTab].forEach(item => {
+      const owned = state.unlockedItems.includes(item.id);
+      const selected = fashionDraft[state.duTab] === item.id;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'fashion-item' + (selected ? ' selected' : '');
+      button.setAttribute('aria-pressed',String(selected));
+      button.dataset.itemId = item.id;
+      button.setAttribute('aria-label',item.name + ' · ' + (owned ? 'Đã sở hữu' : 'Mở khóa ' + item.cost + ' Xu'));
+      const pic = document.createElement(ITEM_ICONS[item.id] ? 'img' : 'span');
+      if (ITEM_ICONS[item.id]) { pic.src = ITEM_ICONS[item.id]; pic.alt = ''; }
+      else { pic.className = 'fashion-starter-icon'; pic.textContent = ({dress:'👗',hair:'👩',veil:'🤍'})[state.duTab]; }
+      const name = document.createElement('strong'); name.textContent = item.name;
+      const style = document.createElement('small'); style.textContent = STYLES[item.style].name;
+      const action = document.createElement('span'); action.className = 'fashion-item-action';
+      action.textContent = selected ? '✓ Đã chọn' : owned ? 'Chọn món này' : 'Mở khóa · ' + item.cost + ' Xu';
+      button.append(pic,name,style,action);
+      button.addEventListener('click',() => { sfxClick(); selectFashionItem(state.duTab,item.id); });
+      grid.appendChild(button);
     });
   }
+  function finishFashionDraft() {
+    if (!fashionDraft) return false;
+    const c = state.customers.find(x => x.id === brideOrderId && x.phase === 'waitConsult');
+    if (brideOrderId !== null && !c) return false;
+    if (c) {
+      if (!lockCustomerLook(c,fashionDraft,state.duModelId,true)) return false;
+      state.fashionHelpSeen = true;
+      dispatchConsult(c);
+      showToast('Đã chốt bộ ' + c.fashionScore + ' điểm · Mời khách thử váy!');
+    } else {
+      state.modelOutfits[state.duModelId] = copyFashionOutfit(fashionDraft);
+      if (!state.podiumModels.includes(state.duModelId)) {
+        const index = state.podiumModels.findIndex((m,i)=>i<state.unlockedPodiums && !m);
+        state.podiumModels[index >= 0 ? index : 0] = state.duModelId;
+      }
+      showToast('Đã lưu váy, tóc và voan lên bục.');
+    }
+    fashionDraft = null;
+    brideOrderId = null;
+    closePanel('modalDressUp');
+    saveGame();
+    sfxWin();
+    return true;
+  }
+  function cancelFashionDraft() {
+    const customerId = brideOrderId;
+    fashionDraft = null;
+    brideOrderId = null;
+    closePanel('modalDressUp');
+    if (customerId !== null) openBrideOrder(customerId);
+  }
+  function recordBridalAlbum(c, hearts) {
+    if (!c.paid || c.albumRecorded || !c.assignedOutfit || !c.request) return false;
+    const id = state.day + '-' + c.id;
+    c.albumRecorded = true;
+    if (state.bridalAlbum.some(entry => entry.id === id)) return false;
+    const result = prepareCustomerLook(c);
+    state.bridalAlbum.push({id,day:state.day,customerName:c.name,isCouple:!!c.isCouple,
+      request:JSON.parse(JSON.stringify(c.request)),outfit:copyFashionOutfit(c.assignedOutfit),
+      modelId:c.assignedModelId,score:c.fashionScore,stars:result.stars,quote:c.quotePrice,
+      earnedHearts:hearts,collectionKey:result.styleId,createdAt:new Date().toISOString()});
+    if (state.bridalAlbum.length > 120) state.bridalAlbum.shift();
+    return true;
+  }
+  function openAlbum() {
+    albumLimit = 12;
+    document.getElementById('overlayDayEnd').classList.add('hidden');
+    document.getElementById('modalAlbum').classList.remove('hidden');
+    renderAlbum();
+    updateHUD();
+  }
+  function storyRequirement(story) {
+    return state.bridalAlbum.filter(entry => !story.venue || entry.request.venue === story.venue).length >= story.required;
+  }
+  function unlockStory(id) {
+    const story = FASHION_STORIES.find(s=>s.id===id);
+    if (!story || state.unlockedStories.includes(id) || !storyRequirement(story) || state.hearts < story.cost) return false;
+    state.hearts -= story.cost;
+    state.unlockedStories.push(id);
+    saveGame();
+    renderAlbum();
+    updateHUD();
+    sfxWin();
+    return true;
+  }
+  function renderAlbum() {
+    setText('albumSubtitle',state.bridalAlbum.length + '/120 kỷ niệm gần nhất · ' + state.hearts + ' tim');
+    document.querySelectorAll('[data-album-tab]').forEach(b => {
+      const active = b.dataset.albumTab === albumTab;
+      b.classList.toggle('active',active);
+      b.setAttribute('aria-selected',String(active));
+    });
+    document.getElementById('albumPhotos').classList.toggle('hidden',albumTab !== 'photos');
+    document.getElementById('albumStories').classList.toggle('hidden',albumTab !== 'stories');
+    const collection = document.getElementById('albumCollection');
+    collection.innerHTML = '';
+    const collected = new Set(state.bridalAlbum.map(entry => entry.collectionKey || evaluateOutfit(entry.outfit).styleId));
+    const title = document.createElement('strong'); title.textContent = 'Phong cách trong album · ' + collected.size + '/5';
+    collection.appendChild(title);
+    const badges = document.createElement('div'); badges.className = 'fashion-collection-badges';
+    Object.values(STYLES).forEach(style => {
+      const badge = document.createElement('span'); badge.className = collected.has(style.id) ? 'collected' : '';
+      badge.textContent = (collected.has(style.id) ? '✓ ' : '○ ') + style.name;
+      badges.appendChild(badge);
+    });
+    collection.appendChild(badges);
+    const grid = document.getElementById('albumGrid');
+    grid.innerHTML = '';
+    if (!state.bridalAlbum.length) {
+      const empty = document.createElement('p'); empty.className = 'fashion-empty';
+      empty.textContent = 'Kỷ niệm đầu tiên đang chờ bạn. Tư vấn, duyệt bộ váy rồi thu tiền để lưu cô dâu vào album.';
+      grid.appendChild(empty);
+    }
+    state.bridalAlbum.slice(-albumLimit).reverse().forEach(entry => {
+      const card = document.createElement('article'); card.className = 'album-card';
+      const canvas = document.createElement('canvas'); canvas.setAttribute('aria-label','Bộ váy của ' + entry.customerName);
+      const name = document.createElement('h3'); name.textContent = entry.customerName;
+      const caption = document.createElement('p'); caption.textContent = 'Ngày ' + entry.day + ' · ' + venueName(entry.request.venue);
+      const score = document.createElement('strong'); score.textContent = '★'.repeat(entry.stars) + '☆'.repeat(3-entry.stars) + ' · ' + entry.score + '/100';
+      const price = document.createElement('small'); price.textContent = entry.quote + ' Xu/bộ · +' + entry.earnedHearts + ' tim';
+      card.append(canvas,name,caption,score,price);
+      grid.appendChild(card);
+      drawFashionPreview(canvas,entry.outfit,entry.modelId,255);
+    });
+    document.getElementById('btnMoreAlbum').classList.toggle('hidden',state.bridalAlbum.length <= albumLimit);
+    const stories = document.getElementById('albumStories');
+    stories.innerHTML = '';
+    FASHION_STORIES.forEach(story => {
+      const unlocked = state.unlockedStories.includes(story.id);
+      const article = document.createElement('article'); article.className = 'fashion-story';
+      const title = document.createElement('h3'); title.textContent = story.icon + ' ' + story.title;
+      const text = document.createElement('p'); text.textContent = unlocked ? story.text : story.hint + ' · Mở bằng ' + story.cost + ' tim.';
+      article.append(title,text);
+      if (!unlocked) {
+        const button = document.createElement('button'); button.type = 'button'; button.className = 'lace-btn primary';
+        button.textContent = !storyRequirement(story) ? 'Chưa đủ kỷ niệm' : state.hearts < story.cost ? 'Cần ' + story.cost + ' tim' : 'Mở câu chuyện · ' + story.cost + ' tim';
+        button.disabled = !storyRequirement(story) || state.hearts < story.cost;
+        button.dataset.storyId = story.id;
+        button.addEventListener('click',()=>unlockStory(story.id));
+        article.appendChild(button);
+      }
+      stories.appendChild(article);
+    });
+  }
+  function bindFashionButtons() {
+    const toast = document.getElementById('toast');
+    toast.classList.add('fashion-toast');
+    document.querySelector('.phone-shell').appendChild(toast);
+    document.getElementById('dressUpModelPicker').addEventListener('change',e=>changeFashionModel(e.target.value));
+    document.getElementById('btnCloseBrideOrder').addEventListener('click',()=>{ brideOrderId=null; closePanel('modalBrideOrder'); });
+    document.getElementById('btnApproveBrideLook').addEventListener('click',approveBrideLook);
+    document.getElementById('btnStyleForBride').addEventListener('click',()=>openDressUpModal(brideOrderId));
+    document.getElementById('btnAlbum').addEventListener('click',openAlbum);
+    document.getElementById('btnCloseAlbum').addEventListener('click',()=>closePanel('modalAlbum'));
+    document.getElementById('btnMoreAlbum').addEventListener('click',()=>{albumLimit+=12;renderAlbum();});
+    document.querySelectorAll('[data-album-tab]').forEach(b=>b.addEventListener('click',()=>{albumTab=b.dataset.albumTab;renderAlbum();}));
+    document.getElementById('catwalkModelPicker').addEventListener('change',e=>{
+      if (state.catwalkRunning) return;
+      state.duModelId=e.target.value;
+      openCatwalkModal();
+    });
+    document.getElementById('btnCatwalkDressUp').addEventListener('click',()=>{
+      if (state.catwalkRunning) return;
+      document.getElementById('modalCatwalk').classList.add('hidden');
+      openDressUpModal();
+    });
+  }
+
 
   // MODAL: 10 STAFF
   function openStaffModal(tab) {
@@ -1844,97 +2158,98 @@
   }
 
 
-  // MODAL: CATWALK SHOW
+  // MODAL: CATWALK SHOW — visible scoring, saved outfit, one rewarded turn per day.
   const CATWALK_THEMES = ['tl', 'cc', 'bb', 'hg'];
   function openCatwalkModal() {
     document.getElementById('modalCatwalk').classList.remove('hidden');
     document.getElementById('catwalkResultBox').classList.add('hidden');
-    const tId = CATWALK_THEMES[(state.day - 1) % CATWALK_THEMES.length];
-    const st = STYLES[tId];
-    document.getElementById('catwalkThemeText').textContent = 'Chủ đề hôm nay: ' + st.name + ' (' + '★'.repeat(st.stars) + ')';
-    const mDef = STAFF_DEFS.find(x => x.id === state.duModelId) || STAFF_DEFS[4];
-    document.getElementById('catwalkModelNote').textContent = 'Đại diện: ' + getStaffName(mDef) + ' · ' + evaluateOutfit(getModelOutfit(mDef.id)).style.name;
+    const theme = CATWALK_THEMES[(state.day-1)%4];
+    setText('catwalkThemeText','Chủ đề hôm nay: ' + STYLES[theme].name);
+    const models = STAFF_DEFS.filter(s=>s.role==='model' && state.hiredStaff[s.id]);
+    if (!models.some(s=>s.id===state.duModelId)) state.duModelId = models[0].id;
+    const picker = document.getElementById('catwalkModelPicker');
+    picker.innerHTML = '';
+    models.forEach(model=>{
+      const option = document.createElement('option');
+      option.value=model.id;
+      option.textContent=getStaffName(model) + ' · cấp ' + state.hiredStaff[model.id];
+      option.selected=model.id===state.duModelId;
+      picker.appendChild(option);
+    });
+    const result = FASHION.evaluateCatwalk(getModelOutfit(state.duModelId),theme,state.duModelId,state.hiredStaff[state.duModelId]);
+    setText('catwalkModelNote','Đại diện: ' + fashionModelName(state.duModelId) + ' · Mốc đối thủ: ' + (70 + Math.min(15,state.day*2)) + '/100');
+    renderScore('catwalkScorePreview',result,false);
     updateCatwalkAvailability();
+    if (state.catwalkPending && state.catwalkPending.day===state.day && !state.catwalkRunning) finishCatwalkShow();
     drawCatwalk(0);
+    updateHUD();
   }
-
   function drawCatwalk(progress) {
-    const can = document.getElementById('catwalkCanvas');
-    const c = can.getContext('2d');
-    can.width = 480; can.height = 270;
-    if (IMGS.catwalk.complete && IMGS.catwalk.naturalWidth) {
-      c.drawImage(IMGS.catwalk, 0, 0, 480, 270);
-    }
-    const mId = state.duModelId || 'st4';
-    const ev = evaluateOutfit(getModelOutfit(mId));
-    const y = 145 + progress * 95;
-    const sc = 0.55 + progress * 0.55;
-    if (ev.style.sprite && IMGS[ev.style.sprite] && IMGS[ev.style.sprite].complete) {
-      const im = IMGS[ev.style.sprite];
-      const dh = 150 * sc;
-      const dw = dh * (im.naturalWidth / im.naturalHeight);
-      c.drawImage(im, 240 - dw/2, y - dh, dw, dh);
-    } else {
-      const mDef = STAFF_DEFS.find(x => x.id === mId) || STAFF_DEFS[4];
-      drawGridSprite(c, IMGS.staff_10, 5, 2, mDef.idx, 240, y, 145*sc, 0, false);
-    }
+    const can=document.getElementById('catwalkCanvas');
+    const ctx=can.getContext('2d');
+    can.width=480;can.height=270;
+    ctx.fillStyle='#f8e4ed';ctx.fillRect(0,0,480,270);
+    if (IMGS.catwalk.complete && IMGS.catwalk.naturalWidth) ctx.drawImage(IMGS.catwalk,0,0,480,270);
+    const pending=state.catwalkRunning ? state.catwalkPending : null;
+    const modelId=pending && pending.modelId || state.duModelId || 'st4';
+    const outfit=pending && pending.outfit || getModelOutfit(modelId);
+    const y=145 + progress*95;
+    const scale=.55 + progress*.55;
+    drawLayeredModel(ctx,240,y,150*scale,modelId,outfit);
   }
-
   function updateCatwalkAvailability() {
-    const eligible = state.catwalkRewardDay !== state.day;
-    setText('catwalkRewardNote', eligible
-      ? 'Còn 1 lượt nhận thưởng hôm nay · Thắng 180 Xu, khích lệ 35 Xu.'
-      : 'Đã nhận thưởng hôm nay · Bạn vẫn có thể diễn thử miễn phí.');
-    setText('btnRunCatwalk', eligible ? '🎬 Thi lượt hôm nay' : '🎬 Diễn thử (không thưởng)');
+    const eligible=state.catwalkRewardDay!==state.day;
+    setText('catwalkRewardNote',eligible ? 'Còn 1 lượt nhận thưởng hôm nay · Thắng 180 Xu, khích lệ 35 Xu.' : 'Đã nhận thưởng hôm nay · Bạn vẫn có thể diễn thử miễn phí.');
+    setText('btnRunCatwalk',eligible ? '🎬 Thi lượt hôm nay' : '🎬 Diễn thử (không thưởng)');
+    document.getElementById('catwalkModelPicker').disabled=state.catwalkRunning;
+    document.getElementById('btnCatwalkDressUp').disabled=state.catwalkRunning;
   }
   function calculateCatwalkResult() {
-    const tId = CATWALK_THEMES[(state.day - 1) % CATWALK_THEMES.length];
-    const mId = state.duModelId || 'st4';
-    const ev = evaluateOutfit(getModelOutfit(mId));
-    const matches = ev.styleId === tId;
-    const raw = 40 + ev.style.stars * 6 + (matches ? 25 : 0) + (ev.isFullSet ? 5 : 0);
-    const score = Math.min(matches ? 100 : 69, Math.round(raw * getModelCatwalkMultiplier(mId)));
-    const rival = 70 + Math.min(15, state.day * 2);
-    const win = score >= rival;
-    const claimed = state.catwalkRewardDay !== state.day;
-    return {day:state.day, modelId:mId, styleId:ev.styleId, score, rival, win, claimed,
-      prize:claimed ? (win ? 180 : 35) : 0, rankGain:claimed ? (win ? 40 : 10) : 0,
-      trophyGain:claimed && win ? 1 : 0};
+    const theme=CATWALK_THEMES[(state.day-1)%4];
+    const modelId=state.duModelId || 'st4';
+    const outfit=copyFashionOutfit(getModelOutfit(modelId));
+    const ev=FASHION.evaluateCatwalk(outfit,theme,modelId,state.hiredStaff[modelId]);
+    const rival=70 + Math.min(15,state.day*2);
+    const win=ev.score>=rival;
+    const claimed=state.catwalkRewardDay!==state.day;
+    return {day:state.day,modelId,outfit,styleId:ev.styleId,score:ev.score,rival,win,claimed,
+      breakdown:ev.breakdown,feedback:ev.feedback,
+      prize:claimed ? (win ? 180 : 35) : 0,rankGain:claimed ? (win ? 40 : 10) : 0,trophyGain:claimed && win ? 1 : 0};
   }
   function runCatwalkShow() {
     if (state.catwalkRunning || !state.introSeen) return false;
-    const result = calculateCatwalkResult();
-    state.catwalkPending = result;
+    const result=calculateCatwalkResult();
+    state.catwalkPending=result;
     if (result.claimed) {
-      // Reserve and credit in one save before animation: reload/close cannot duplicate rewards.
-      state.catwalkRewardDay = state.day;
-      state.coins += result.prize;
-      state.coinsToday += result.prize;
-      state.rankPoints += result.rankGain;
-      state.trophies += result.trophyGain;
-      saveGame();
+      state.catwalkRewardDay=state.day;
+      state.coins+=result.prize;
+      state.coinsToday+=result.prize;
+      state.rankPoints+=result.rankGain;
+      state.trophies+=result.trophyGain;
     }
-    state.catwalkRunning = true;
-    state.catwalkTime = 0;
-    document.getElementById('btnRunCatwalk').disabled = true;
+    // The reward and lock are saved together before any animation frame.
+    saveGame();
+    state.catwalkRunning=true;
+    state.catwalkTime=0;
+    document.getElementById('btnRunCatwalk').disabled=true;
     document.getElementById('catwalkResultBox').classList.add('hidden');
-    updateHUD();
-    sfxWin();
+    updateCatwalkAvailability();updateHUD();sfxWin();
     return true;
   }
   function finishCatwalkShow() {
-    const result = state.catwalkPending;
-    state.catwalkRunning = false;
-    document.getElementById('btnRunCatwalk').disabled = false;
+    const result=state.catwalkPending;
+    state.catwalkRunning=false;
+    document.getElementById('btnRunCatwalk').disabled=false;
     updateCatwalkAvailability();
     if (!result) return;
-    const box = document.getElementById('catwalkResultBox');
-    box.innerHTML = '<div class="font-display font-extrabold text-base text-[#A62B5C]">' +
-      (result.win ? '🏆 Trình diễn xuất sắc!' : '💐 Thử phối đúng chủ đề hơn nhé!') + '</div>' +
-      '<div class="mt-1">Điểm của bạn: <strong>' + result.score + '/100</strong> · Đối thủ: <strong>' +
-      result.rival + '/100</strong></div><div class="font-bold text-[#7A4800] mt-1">' +
+    const box=document.getElementById('catwalkResultBox');
+    box.innerHTML='<div class="font-display font-extrabold text-base text-[#A62B5C]">' +
+      (result.win ? '🏆 Trình diễn xuất sắc!' : '💐 Mỗi lần phối là một lần tiến bộ!') + '</div>' +
+      '<div class="mt-1">Điểm: <strong>' + result.score + '/100</strong> · Đối thủ: <strong>' + result.rival +
+      '/100</strong></div><div class="font-bold text-[#7A4800] mt-1">' +
       (result.claimed ? 'Đã nhận +' + result.prize + ' Xu' + (result.trophyGain ? ' và 1 Cúp 🏆' : '') :
-        'Lượt diễn thử · Không cộng Xu, cúp hoặc điểm xếp hạng') + '</div>';
+        'Lượt diễn thử · Không cộng Xu, cúp hoặc điểm xếp hạng') + '</div><div id="catwalkResultBreakdown"></div>';
+    if (result.breakdown && result.breakdown.length) renderScore('catwalkResultBreakdown',result,false);
     box.classList.remove('hidden');
     updateHUD();
   }
@@ -1983,6 +2298,8 @@
     rafId = requestAnimationFrame(loop);
   }
 
+  bindFashionButtons();
+
   // Bind UI Buttons
   document.getElementById('btnIntroNext').addEventListener('click', () => {
     sfxClick();
@@ -1998,36 +2315,12 @@
   document.getElementById('btnShowExterior').addEventListener('click', () => { sfxClick(); showExteriorScreen(); });
 
 
-  document.getElementById('btnPrevModel').addEventListener('click', () => {
-    sfxClick();
-    const list = STAFF_DEFS.filter(s => s.role === 'model' && state.hiredStaff[s.id]);
-    const idx = list.findIndex(m => m.id === state.duModelId);
-    state.duModelId = list[(idx - 1 + list.length) % list.length].id;
-    renderDressUp();
-  });
-  document.getElementById('btnNextModel').addEventListener('click', () => {
-    sfxClick();
-    const list = STAFF_DEFS.filter(s => s.role === 'model' && state.hiredStaff[s.id]);
-    const idx = list.findIndex(m => m.id === state.duModelId);
-    state.duModelId = list[(idx + 1) % list.length].id;
-    renderDressUp();
-  });
   document.getElementById('btnNavDressUp').addEventListener('click', () => { sfxClick(); openDressUpModal(); });
-  document.getElementById('btnCloseDressUp').addEventListener('click', () => { sfxClick(); closePanel('modalDressUp'); });
+  document.getElementById('btnCloseDressUp').addEventListener('click', () => { sfxClick(); cancelFashionDraft(); });
   document.querySelectorAll('[data-du-tab]').forEach(t => {
     t.addEventListener('click', () => { sfxClick(); state.duTab = t.getAttribute('data-du-tab'); renderDressUp(); });
   });
-  document.getElementById('btnAssignPodium').addEventListener('click', () => {
-    sfxWin();
-    if (!state.podiumModels.includes(state.duModelId)) {
-      const emptyIdx = state.podiumModels.findIndex((m, idx) => idx < state.unlockedPodiums && !m);
-      if (emptyIdx >= 0) state.podiumModels[emptyIdx] = state.duModelId;
-      else state.podiumModels[0] = state.duModelId;
-    }
-    saveGame();
-    document.getElementById('modalDressUp').classList.add('hidden');
-    showToast('Đã lưu trang phục mới lên bục Xuất chiến! ✨');
-  });
+  document.getElementById('btnAssignPodium').addEventListener('click', finishFashionDraft);
 
   document.getElementById('btnNavStaff').addEventListener('click', () => { sfxClick(); openStaffModal(); });
   document.getElementById('btnCloseStaff').addEventListener('click', () => { sfxClick(); closePanel('modalStaff'); });

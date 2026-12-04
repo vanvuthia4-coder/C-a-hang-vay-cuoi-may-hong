@@ -1,17 +1,18 @@
 {
-  "game": "Tiem Vay Cuoi May Hong",
-  "version": "5.0.0",
-  "update": "Mot ngay lam chu tiem",
+  "game": "Tiệm Váy Cưới Mây Hồng",
+  "version": "6.0.0",
+  "update": "Ý tưởng 2 — Thiết kế cho từng cô dâu",
+  "date": "2026-12-04",
   "files": [
     {
       "path": "HUONG_DAN_CAP_NHAT.txt",
-      "bytes": 6964,
-      "sha256": "743f4a1d422f9827ccef8ff9a6c7364216f3223163bb5057fb219e24742f3f20"
+      "bytes": 9144,
+      "sha256": "6499a430cd40a60fcb8cdd4a9452ad00a411a849218d1439455df38bcacdd22b"
     },
     {
-      "path": "KIEM_TRA_v5.txt",
-      "bytes": 4149,
-      "sha256": "4d50485bc6effd7341b3dff60e98ac18eca80fd44e5ecfb28fa07d1a84a0a611"
+      "path": "KIEM_TRA_v6.txt",
+      "bytes": 5241,
+      "sha256": "902d314b3f72b50c5d2be8351bb059053f6064c0665f0ed14cf3b61fb0c45b2b"
     },
     {
       "path": "assets/image_094e0a90e1f1.png",
@@ -184,19 +185,34 @@
       "sha256": "fedf135871bf761121a3ab29e3d4efe808281ce539581462f89892edf81ea6cd"
     },
     {
+      "path": "fashion-preview.js",
+      "bytes": 13621,
+      "sha256": "27d8e71e2b4b0da37ca7a0b28a420736bac7c766fa35a0cdfafd0df8eb31b6d6"
+    },
+    {
+      "path": "fashion.css",
+      "bytes": 10281,
+      "sha256": "d097d7da45b85d5d64f75094012fa889c57429fe741e5054df4b41db6f5e4b2d"
+    },
+    {
+      "path": "fashion.js",
+      "bytes": 15132,
+      "sha256": "04813a0299e6c683ae783e146800a4afcaf81a51214eb808995110f958890954"
+    },
+    {
       "path": "game-config.json",
-      "bytes": 2712,
-      "sha256": "6dfd7dcd957b22a417793a034fde58d6df5c7fed000ff8903081c238b19274a6"
+      "bytes": 2780,
+      "sha256": "4126f2ab82b68168da09ee38c0aaa2e890b089106626b2d4d2cb39354bdb0933"
     },
     {
       "path": "game.js",
-      "bytes": 99035,
-      "sha256": "7144bde67008f9a92d16bc62476ee74d446bbee5bc0a6de7692bcd89856c83aa"
+      "bytes": 116730,
+      "sha256": "4f57dcadf2848913870b14034133119c5548ea5162a43dd04d50803f32f41a67"
     },
     {
       "path": "index.html",
-      "bytes": 28666,
-      "sha256": "30241513a98c56b3bfe5e085aaee5a7e4117ff2f4c037691606c76ffe954ec82"
+      "bytes": 31603,
+      "sha256": "4e948bd0db7ddc264043fe80333f4a7609ce05089801e0b979cffa22d3362689"
     },
     {
       "path": "management.css",
@@ -205,8 +221,8 @@
     },
     {
       "path": "progress.js",
-      "bytes": 18010,
-      "sha256": "a5cd376fe2f7aefcda2ae7d40ef9e9c2dc894a1b1a76e463a2ddd3cdf8c4c0d0"
+      "bytes": 24855,
+      "sha256": "51d68ab3d98ff06622a326c452220b9d392e88f121bbfdea49b87dc9bbd5eab2"
     },
     {
       "path": "styles.css",

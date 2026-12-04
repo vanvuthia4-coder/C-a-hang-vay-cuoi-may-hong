@@ -1,0 +1,87 @@
+KIỂM TRA BẢN CẬP NHẬT MÂY HỒNG v6.0.0
+Ngày: 04/12/2026
+
+KẾT QUẢ
+
+- 24/24 kiểm thử tích hợp game và handler giao diện đạt.
+- 25/25 kiểm thử lưu/nhập/chuyển đổi tiến trình đạt.
+- 14/14 kiểm thử tạo yêu cầu và chấm điểm phối đồ đạt.
+- Tổng: 63/63 ca kiểm thử tự động đạt.
+- 4 tệp JavaScript chạy chính vượt qua kiểm tra cú pháp Node.
+- Kiểm tra renderer độc lập: lớp ảnh, đổi từng món, ảnh chưa tải, ID lỗi,
+  kích thước 74/246 px và trạng thái canvas cân bằng đều đạt.
+- Đã dựng và xem ảnh thực bằng canvas: 5 bộ đồng bộ, 5 bộ phối chéo,
+  các hình nhỏ trên bục. Hình sử dụng đúng ảnh món đang chọn.
+
+1. TÍCH HỢP
+
+Chạy JavaScript được đóng gói trong DOM mô phỏng với các nút thật.
+Chỉ mô phỏng phần đồ họa/âm thanh/mạng/đồng hồ để điều khiển kiểm thử.
+
+Các luồng v5 còn hoạt động:
+- Khởi động không thiếu hàm hoặc phần tử giao diện.
+- Menu, tạm dừng và tab ẩn dừng ca; đóng menu tiếp tục.
+- Hướng dẫn thực hiện tư vấn, thử váy, thanh toán, mua nâng cấp.
+- Mua nâng cấp sớm không ép mua lần thứ hai trong hướng dẫn.
+- Xem mặt tiền rồi quay lại giữ khách và đồng hồ.
+- Kết thúc ca/nâng cấp/ngày mới không tăng hoặc chạy lại ngày nhầm.
+- Catwalk giữ khóa thưởng sau đóng màn hình và tải lại giữa hoạt cảnh.
+- Mục tiêu nhận thưởng một lần; đổi ngày đặt lại đúng.
+- Váy hoàng gia lệch chủ đề không tự thắng bộ hợp chủ đề.
+- Xuất JSON đầy đủ, không xuất mật khẩu/danh sách tài khoản.
+- Bản lưu hỏng hoặc tương lai không bị ghi đè tự động.
+- Đường dẫn tài nguyên tồn tại, không trùng ID giao diện.
+
+Các luồng v6:
+- Khách v5 đang chờ trả tiền được tiếp tục, không mất hoặc nhân đôi đơn.
+- Ba tab thay đúng slot; bản nháp không thay bộ trên bục trước khi lưu.
+- Báo giá khớp tổng ba món.
+- Hủy bản nháp giữ bộ cũ, giữ món đã mua; mua lại không trừ thêm Xu.
+- Phiếu yêu cầu dừng hàng chờ và thời gian.
+- Bộ 100 điểm, giá264 Xu, bị từ chối với ngân sách263; được duyệt với264.
+- Trang phục, điểm và báo giá đã duyệt giữ nguyên sau thay bục/nâng mẫu,
+  cả trước và sau tải lại.
+- Album ghi một lần sau trả tiền, giữ ảnh riêng; tên không thành HTML.
+- Câu chuyện yêu cầu đúng mốc và trừ10/18/25tim đúng một lần.
+- Catwalk hiển thị bốn tiêu chí; giữ bộ đang thi và khóa phần thưởng.
+
+2. LƯU TIẾN TRÌNH
+
+- Đọc v4/v5 dạng trực tiếp hoặc export, chuyển sang schema6.
+- Giữ đồng hồ, khách, phòng thử, FIFO, worker, kiên nhẫn, khóa thưởng.
+- Không khởi động lại hướng dẫn đã hoàn thành.
+- Chuyển bộ nguyên set cũ sang ba món một lần, giữ lựa chọn riêng.
+- Bản lưu v6 không tự mở thêm trang phục.
+- Đồ của đơn đang làm phải thuộc sở hữu; dữ liệu bị sửa không giữ duyệt.
+- Album120 ảnh, chống trùng mã; ảnh lịch sử không phụ thuộc tủ hiện tại.
+- Lưu bảng điểm Catwalk, người mẫu và bộ trang phục.
+- Lưu chuyện đã mở và trạng thái đã xem hướng dẫn phối đồ.
+- Kiểm tra kiểu, giới hạn số, ID; chặn trường nguy hiểm và bản tương lai.
+
+3. CÔNG THỨC ĐIỂM
+
+- Yêu cầu cố định theo khách/ngày, phù hợp ngữ cảnh ngày đầu.
+- Ngân sách là giá mỗi bộ; khác chi phí mua món cho tiệm.
+- Vượt ngân sách 1 Xu vẫn bị chặn dù điểm cao.
+- Tóc và voan có ảnh hưởng; phối khác gu có chủ ý vẫn được điểm tốt.
+- Người mẫu đúng sở trường, cấp cao và cặp đôi có lợi ích thật.
+- Điểm các tiêu chí cộng đúng tổng, không NaN hoặc vượt100.
+- Đã duyệt các125 tổ hợp cho5 phong cách và4 địa điểm.
+
+4. PHẠM VI XÁC MINH HÌNH ẢNH
+
+Đã kiểm tra ảnh phối bằng canvas thực và xem hình xuất ra.
+Chưa kiểm thử tương tác hoặc bố cục toàn màn hình bằng trình duyệt thật
+và chưa kiểm thử trên thiết bị Android/iOS. Môi trường hiện tại không
+cho trình duyệt mở bản local. Vì vậy kiểm thử DOM không được coi là
+kiểm chứng hiển thị trên mọi trình duyệt hoặc mọi điện thoại.
+
+Giao diện dùng bố cục co giãn, vùng cuộn độc lập, nút dành cho chạm.
+Gói có font/CSS/ảnh cục bộ và không yêu cầu CDN để chạy.
+
+5. TÍNH TOÀN VẸN GÓI
+
+manifest.json chứa đường dẫn, kích thước và SHA-256 của mỗi tệp đi kèm
+(trừ chính manifest). Gói ZIP được kiểm tra CRC, đường dẫn tương đối,
+đủ tệp và so khớp toàn bộ mã SHA-256 sau đóng gói.
+Không có node_modules, thông tin tài khoản hoặc dữ liệu cá nhân trong ZIP.

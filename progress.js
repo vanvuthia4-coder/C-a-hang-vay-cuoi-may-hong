@@ -1,4 +1,4 @@
-/* Tiệm Váy Cưới Mây Hồng — complete, validated local saves, schema v5. */
+/* Tiệm Váy Cưới Mây Hồng — complete, validated local saves, schema v6. */
 (function (root, factory) {
   'use strict';
   const api = factory();
@@ -7,12 +7,14 @@
 })(typeof window === 'object' ? window : null, function () {
   'use strict';
 
-  const VERSION = 5;
+  const VERSION = 6;
   const FORMAT = 'may-hong-save';
   const MAX_INPUT_LENGTH = 1024 * 1024;
   const PHASES = new Set(['toPodium', 'admire', 'waitConsult', 'waitBooth', 'toBooth', 'fitting', 'react', 'toCashier', 'waitPay', 'exit']);
   const BOOTH_PHASES = new Set(['toBooth', 'fitting', 'react']);
   const STYLE_IDS = new Set(['simple', 'tl', 'cc', 'bb', 'hg']);
+  const VENUE_IDS = new Set(['garden', 'beach', 'hall', 'palace']);
+  const STORY_IDS = new Set(['grandma', 'garden', 'seaside']);
   const MISSION_IDS = new Set(['serve', 'match', 'upgrade']);
   const TUTORIAL_STEPS = new Set(['consult', 'pay', 'upgrade', 'done']);
   const OUTFIT_PARTS = { hair: 'h', dress: 'd', top: 't', skirt: 's', veil: 'v' };
@@ -44,7 +46,7 @@
     visit(value, 0);
   }
 
-  function normalize(source, legacy) {
+  function normalize(source, legacy, sourceVersion) {
     const warnings = [];
     const warn = text => { if (!warnings.includes(text)) warnings.push(text); };
     function number(value, fallback, min, max, integer, label) {
@@ -62,6 +64,54 @@
       if (typeof value !== 'string') return fallback;
       return Array.from(value.replace(/[\u0000-\u001f\u007f]/g, '').trim()).slice(0, maxLength).join('') || fallback;
     }
+    function request(raw) {
+      if (!record(raw)) return null;
+      if (!STYLE_IDS.has(field(raw, 'style')) || !VENUE_IDS.has(field(raw, 'venue')) ||
+          typeof field(raw, 'budget') !== 'number' || !Number.isFinite(raw.budget)) {
+        warn('Đã bỏ yêu cầu cô dâu không hợp lệ để tạo lại an toàn.');
+        return null;
+      }
+      const result = {
+        id: text(field(raw, 'id'), '', 80),
+        style: raw.style,
+        venue: raw.venue,
+        budget: real(raw.budget, 0, 0, 10000, 'ngân sách cô dâu'),
+        brief: text(field(raw, 'brief'), '', 180)
+      };
+      if (own(raw, 'isCouple')) result.isCouple = raw.isCouple === true;
+      return result;
+    }
+    function outfitSnapshot(raw, requireOwned) {
+      if (!record(raw)) return null;
+      const result = {};
+      for (const part of Object.keys(OUTFIT_PARTS)) {
+        const prefix = OUTFIT_PARTS[part];
+        const selected = field(raw, part, prefix + '0');
+        if (typeof selected === 'string' && new RegExp('^' + prefix + '[0-4]$').test(selected) &&
+            (!requireOwned || unlockedSet.has(selected))) result[part] = selected;
+        else {
+          result[part] = prefix + '0';
+          warn('Đã thay món đồ không hợp lệ trong bộ đồ đã lưu.');
+        }
+      }
+      result.mode = field(raw, 'mode') === 'mix' ? 'mix' : 'full';
+      return result;
+    }
+    function scoreBreakdown(raw) {
+      const result = [];
+      const ids = new Set();
+      if (!Array.isArray(raw)) return result;
+      for (const row of raw.slice(0, 8)) {
+        if (!record(row)) continue;
+        const id = text(field(row, 'id'), '', 32);
+        const label = text(field(row, 'label'), '', 60);
+        if (!id || !label || ids.has(id)) continue;
+        const max = int(field(row, 'max'), 0, 0, 100, 'điểm tối đa tiêu chí');
+        result.push({ id, label, score: int(field(row, 'score'), 0, 0, max, 'điểm tiêu chí'), max });
+        ids.add(id);
+      }
+      return result;
+    }
     const s = {};
     s.introSeen = field(source, 'introSeen', legacy) === true;
     s.day = int(field(source, 'day'), 1, 1, 1000000, 'ngày');
@@ -73,6 +123,9 @@
     s.unlockedPodiums = int(field(source, 'unlockedPodiums'), 1, 1, 4, 'số bục');
     s.unlockedBooths = int(field(source, 'unlockedBooths'), 1, 1, 4, 'số phòng thử');
     s.muted = field(source, 'muted', false) === true;
+    s.fashionHelpSeen = field(source, 'fashionHelpSeen', false) === true;
+    const stories = field(source, 'unlockedStories');
+    s.unlockedStories = Array.isArray(stories) ? [...new Set(stories.filter(id => STORY_IDS.has(id)))] : [];
 
     s.hiredStaff = { st4: 1 };
     const staff = field(source, 'hiredStaff');
@@ -103,7 +156,7 @@
         const selected = field(old, part);
         if (typeof selected === 'string' && new RegExp('^' + prefix + '[0-4]$').test(selected)) {
           if (unlockedSet.has(selected)) outfit[part] = selected;
-          else if (legacy) {
+          else if (legacy && sourceVersion !== 5) {
             // Early saves sometimes stored an equipped item without its unlock list.
             outfit[part] = selected;
             unlockedSet.add(selected); s.unlockedItems.push(selected);
@@ -115,6 +168,17 @@
         } else outfit[part] = prefix + '0';
       }
       outfit.mode = field(old, 'mode') === 'mix' ? 'mix' : 'full';
+      // Old full sets rendered the matching hair and veil implicitly. Preserve
+      // that appearance once on v4/v5 migration without changing chosen extras.
+      if (legacy && outfit.mode === 'full' && /^d[1-4]$/.test(outfit.dress) &&
+          field(old, 'hair', 'h0') === 'h0' && field(old, 'veil', 'v0') === 'v0') {
+        const suffix = outfit.dress.slice(1);
+        outfit.hair = 'h' + suffix; outfit.veil = 'v' + suffix;
+        for (const item of [outfit.hair, outfit.veil]) {
+          if (!unlockedSet.has(item)) { unlockedSet.add(item); s.unlockedItems.push(item); }
+        }
+        warn('Đã mở tóc và voan cùng bộ để giữ diện mạo từ bản lưu cũ.');
+      }
       s.modelOutfits[id] = outfit;
     }
     s.customModelNames = {};
@@ -183,8 +247,55 @@
         win: field(pending, 'win', false) === true,
         prize: int(field(pending, 'prize'), 0, 0, 10000, 'thưởng catwalk'),
         rankGain: int(field(pending, 'rankGain'), 0, 0, 10000, 'điểm thưởng catwalk'),
-        trophyGain: int(field(pending, 'trophyGain'), 0, 0, 1, 'cúp thưởng catwalk')
+        trophyGain: int(field(pending, 'trophyGain'), 0, 0, 1, 'cúp thưởng catwalk'),
+        claimed: field(pending, 'claimed', s.catwalkRewardDay === s.day && field(pending, 'prize', 0) > 0) === true,
+        modelId: modelId(field(pending, 'modelId')) ? pending.modelId : null,
+        outfit: outfitSnapshot(field(pending, 'outfit'), true),
+        styleId: STYLE_IDS.has(field(pending, 'styleId')) ? pending.styleId : 'simple',
+        breakdown: scoreBreakdown(field(pending, 'breakdown')),
+        feedback: text(field(pending, 'feedback'), '', 180)
       };
+    }
+
+    s.bridalAlbum = [];
+    const album = field(source, 'bridalAlbum');
+    const albumIds = new Set();
+    if (Array.isArray(album)) {
+      for (const raw of album) {
+        if (!record(raw)) { warn('Đã bỏ trang album không hợp lệ.'); continue; }
+        const id = text(field(raw, 'id'), '', 80);
+        const savedRequest = request(field(raw, 'request'));
+        const savedOutfit = outfitSnapshot(field(raw, 'outfit'), false);
+        if (!/^[a-zA-Z0-9_-]{1,80}$/.test(id) || !savedRequest || !savedOutfit) {
+          warn('Đã bỏ trang album thiếu dữ liệu.'); continue;
+        }
+        if (albumIds.has(id)) { warn('Đã bỏ trang album trùng mã.'); continue; }
+        albumIds.add(id);
+        const entry = {
+          id,
+          day: int(field(raw, 'day'), 1, 1, s.day, 'ngày trong album'),
+          customerName: text(field(raw, 'customerName'), 'Khách hàng', 48),
+          isCouple: field(raw, 'isCouple', false) === true,
+          request: savedRequest,
+          outfit: savedOutfit,
+          modelId: modelId(field(raw, 'modelId')) ? raw.modelId : 'st4',
+          score: int(field(raw, 'score'), 0, 0, 100, 'điểm trong album'),
+          stars: int(field(raw, 'stars'), 0, 0, 3, 'sao trong album'),
+          quote: real(field(raw, 'quote'), 0, 0, 10000, 'giá trong album'),
+          earnedHearts: int(field(raw, 'earnedHearts'), 0, 0, 10000, 'tim trong album')
+        };
+        const collectionKey = text(field(raw, 'collectionKey'), '', 48);
+        if (/^[a-zA-Z0-9_-]{1,48}$/.test(collectionKey)) entry.collectionKey = collectionKey;
+        const createdAt = field(raw, 'createdAt');
+        if (typeof createdAt === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(createdAt) && Number.isFinite(Date.parse(createdAt))) {
+          entry.createdAt = new Date(createdAt).toISOString();
+        }
+        s.bridalAlbum.push(entry);
+      }
+      if (s.bridalAlbum.length > 120) {
+        s.bridalAlbum = s.bridalAlbum.slice(-120);
+        warn('Album giữ lại 120 kỷ niệm gần nhất.');
+      }
     }
 
     s.customers = [];
@@ -225,9 +336,22 @@
           paid: field(raw, 'paid', field(raw, 'checkedOut', false)) === true,
           lost: field(raw, 'lost', false) === true,
           consulted: field(raw, 'consulted', false) === true,
+          request: request(field(raw, 'request')),
+          assignedOutfit: outfitSnapshot(field(raw, 'assignedOutfit'), true),
+          assignedModelId: modelId(field(raw, 'assignedModelId')) && own(s.hiredStaff, raw.assignedModelId) ? raw.assignedModelId : null,
+          fashionScore: int(field(raw, 'fashionScore'), 0, 0, 100, 'điểm phối đồ'),
+          quotePrice: real(field(raw, 'quotePrice'), 0, 0, 10000, 'giá báo cho khách'),
+          fashionFeedback: text(field(raw, 'fashionFeedback'), '', 180),
+          lookApproved: field(raw, 'lookApproved', false) === true,
+          albumRecorded: field(raw, 'albumRecorded', false) === true,
           consultWorker: null,
           cashierWorker: null
         };
+        const rawAssigned = field(raw, 'assignedOutfit');
+        if (!c.request || !c.assignedOutfit || !c.assignedModelId || Object.keys(OUTFIT_PARTS).some(part =>
+          field(rawAssigned, part, OUTFIT_PARTS[part] + '0') !== c.assignedOutfit[part])) c.lookApproved = false;
+        // An existing album entry is also an idempotency marker after restoration.
+        if (albumIds.has(s.day + '-' + c.id) || albumIds.has('day-' + s.day + '-customer-' + c.id)) c.albumRecorded = true;
         c.spriteIdx = int(field(raw, 'spriteIdx'), 0, 0, c.isCouple ? 4 : 9, 'hình khách');
         c.patience = real(field(raw, 'patience'), c.maxPatience, 0, c.maxPatience, 'kiên nhẫn');
         if (c.targetPodium >= s.unlockedPodiums || !s.podiumModels[c.targetPodium]) c.targetPodium = fallbackPodium;
@@ -292,17 +416,17 @@
     inspectInput(data);
     if (own(data, 'format')) {
       if (data.format !== FORMAT) throw error('không phải tệp sao lưu Mây Hồng.');
-      if (data.version !== VERSION) throw error('phiên bản tệp chưa được hỗ trợ.');
+      if (![4, 5, VERSION].includes(data.version)) throw error('phiên bản tệp chưa được hỗ trợ.');
       if (!record(data.game)) throw error('thiếu tiến trình game.');
       envelopeVersion = data.version;
       data = data.game;
     }
     const version = field(data, 'version', field(data, 'saveVersion', field(data, 'schemaVersion', envelopeVersion)));
-    if (version !== undefined && version !== 4 && version !== VERSION) throw error('phiên bản tiến trình chưa được hỗ trợ.');
+    if (version !== undefined && ![4, 5, VERSION].includes(version)) throw error('phiên bản tiến trình chưa được hỗ trợ.');
     if (!['day', 'coins', 'hearts', 'trophies', 'shopLevel', 'hiredStaff', 'unlockedItems'].some(k => own(data, k))) throw error('không tìm thấy dữ liệu cửa tiệm.');
     const legacy = version !== VERSION;
-    const result = normalize(data, legacy);
-    if (legacy) result.warnings.unshift('Đã chuyển bản lưu cũ sang phiên bản 5; dữ liệu thiếu được bổ sung bằng giá trị khởi đầu.');
+    const result = normalize(data, legacy, version);
+    if (legacy) result.warnings.unshift('Đã chuyển bản lưu cũ sang phiên bản 6; dữ liệu thiếu được bổ sung bằng giá trị khởi đầu.');
     return result;
   }
 

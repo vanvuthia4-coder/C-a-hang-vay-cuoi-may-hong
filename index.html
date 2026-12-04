@@ -3,10 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Tiệm Váy Cưới Mây Hồng — Một Ngày Làm Chủ Tiệm v5</title>
+<title>Tiệm Váy Cưới Mây Hồng — Thiết Kế Cho Từng Cô Dâu v6</title>
 <link rel="stylesheet" href="vendor/fonts.css">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="management.css">
+<link rel="stylesheet" href="fashion.css">
 <style>
   :root {
     --ink: #4A2C2A;
@@ -149,6 +150,7 @@
 
   <div class="management-bar">
     <button id="btnMissions" class="management-link" type="button">🎯 0/3 mục tiêu</button>
+    <button id="btnAlbum" class="management-link" type="button">📖 Album</button>
     <button id="btnHelp" class="management-link" type="button">❔ Cách chơi</button>
   </div>
   <!-- MAIN VERTICAL 9:16 SHOP CANVAS -->
@@ -189,7 +191,7 @@
           <canvas id="loginLogoCanvas" width="140" height="140" class="w-full h-full block"></canvas>
         </div>
         <h1 class="font-display font-extrabold text-2xl text-[#A62B5C] leading-tight">Tiệm Váy Cưới Mây Hồng</h1>
-        <p class="text-xs text-[#7A545B] mt-0.5">Hồ sơ lưu trên trình duyệt này. Xuất bản lưu để chuyển thiết bị.</p>
+        <p class="text-xs text-[#7A545B] mt-0.5">v6 · Thiết kế cho từng cô dâu<br>Hồ sơ lưu trên trình duyệt này. Xuất bản lưu để chuyển thiết bị.</p>
       </div>
 
       <div class="grid grid-cols-2 gap-1.5 bg-[#FFF2F6] p-1 rounded-xl border border-[#EBC7D6]">
@@ -288,56 +290,65 @@
     </div>
   </div>
 
-  <!-- MODAL: DRESS UP (VERTICAL 9:16 SIDE-DRAWER LAYOUT) -->
-  <div id="modalDressUp" class="hidden absolute inset-0 z-30 bg-[#FCE6EE] flex flex-col overflow-hidden">
-    <div class="flex-1 min-h-0 flex">
-      <!-- LEFT / CENTER STAGE (62%) -->
-      <div class="w-[62%] flex flex-col justify-between p-2.5 bg-[radial-gradient(circle_at_center,#FFF4F8_0%,#FADBE6_100%)] relative">
-        <!-- Top Style Pill -->
-        <div class="flex flex-col gap-1">
-          <div class="flex items-center justify-between gap-1">
-            <span id="previewStyleBadge" class="bg-[#D64B82] text-white font-display font-bold px-2.5 py-0.5 rounded-full text-xs shadow-xs">Giản dị 1★</span>
-            <span id="dressUpModelInfo" class="text-[10px] font-bold text-[#7A545B] truncate">Bục 1</span>
-          </div>
-          <div id="previewSetBonus" class="text-[10px] font-bold text-[#7A4800] leading-tight">Mặc đủ bộ +25% Xu!</div>
-        </div>
-
-        <!-- Model Switcher & Live Chibi Podium -->
-        <div class="flex flex-col items-center my-auto">
-          <div class="relative w-full flex items-center justify-center">
-            <button id="btnPrevModel" type="button" class="hud-pill w-7 h-7 flex items-center justify-center text-xs font-bold cursor-pointer">◀</button>
-            <div class="w-36 h-48 mx-1 flex items-center justify-center">
-              <canvas id="dressPreviewCanvas" class="w-full h-full block"></canvas>
-            </div>
-            <button id="btnNextModel" type="button" class="hud-pill w-7 h-7 flex items-center justify-center text-xs font-bold cursor-pointer">▶</button>
-          </div>
-          <div class="w-36 h-4 rounded-full bg-gradient-to-r from-[#E6C07B] via-[#FFF4DC] to-[#E6C07B] border-2 border-[#8A5D58] -mt-2 shadow"></div>
-          <div id="previewSummary" class="mt-1.5 bg-white/90 border border-[#EBC7D6] rounded-full px-3 py-0.5 text-[11px] font-display font-bold text-[#4A2C2A]">Giá bán: 75 Xu</div>
-
-          <!-- Rename Model Bar -->
-          <div class="mt-2 w-full flex items-center gap-1 bg-white/90 border border-[#EBC7D6] rounded-xl px-1.5 py-1">
-            <input id="inputRenameModel" type="text" maxlength="16" placeholder="Tên mẫu..." class="flex-1 min-w-0 bg-transparent text-[11px] font-bold text-[#4A2C2A] outline-none">
-            <button id="btnSaveModelName" type="button" class="bg-[#FFE4EF] text-[#A62B5C] border border-[#EFAFC9] rounded-lg px-2 py-0.5 text-[10px] font-bold cursor-pointer shrink-0">Lưu tên</button>
-          </div>
-          <div id="dressUpModelPicker" class="hidden"></div>
-        </div>
-
-        <!-- Bottom Action Bar -->
-        <div class="flex items-center gap-2 pt-1">
-          <button id="btnCloseDressUp" type="button" class="lace-btn w-10 h-10 flex items-center justify-center text-base font-bold cursor-pointer shrink-0" title="Quay lại">↩</button>
-          <button id="btnAssignPodium" type="button" class="lace-btn primary flex-1 py-2 font-display font-extrabold text-sm cursor-pointer">Hoàn Tất ✨</button>
-        </div>
+  <!-- v6: the wardrobe actually equips each of its three slots. -->
+  <section id="modalDressUp" class="fashion-workshop hidden" role="dialog" aria-modal="true" aria-labelledby="dressUpTitle">
+    <header class="fashion-header">
+      <div><h2 id="dressUpTitle">Xưởng phối đồ</h2><span id="dressUpCoins" class="fashion-wallet">120 Xu</span></div>
+      <button id="btnCloseDressUp" class="lace-btn" type="button" aria-label="Quay lại, bỏ thay đổi trang phục chưa lưu">Quay lại ↩</button>
+    </header>
+    <div id="dressUpBrief" class="fashion-brief hidden"></div>
+    <div class="fashion-model-row"><label for="dressUpModelPicker">Người mẫu</label><select id="dressUpModelPicker"></select></div>
+    <div class="fashion-content">
+      <div class="fashion-stage">
+        <span id="previewStyleBadge" class="fashion-style-badge">Giản dị</span>
+        <div class="fashion-portrait-wrap"><canvas id="dressPreviewCanvas" aria-label="Xem trước trang phục đang phối"></canvas></div>
+        <strong id="previewSummary" class="fashion-preview-price">75 Xu / bộ</strong>
+        <p id="previewSetBonus" class="fashion-selected-items"></p>
+        <div id="dressUpScore" aria-live="polite"></div>
+        <p id="dressUpModelInfo" class="fashion-model-info"></p>
+        <div class="fashion-rename"><input id="inputRenameModel" type="text" maxlength="40" aria-label="Tên người mẫu"><button id="btnSaveModelName" type="button">Lưu tên</button></div>
       </div>
-
-      <!-- RIGHT SIDE: CLEAN FULL-SET WARDROBE STRIP (38%) -->
-      <div class="w-[38%] flex flex-col border-l-2 border-[#E4B8C9] bg-[#FFF8FA]">
-        <div class="px-2 py-2 bg-[#FCECF2] border-b border-[#EBC7D6] text-center font-display font-extrabold text-xs text-[#A62B5C]">
-          👗 Bộ Váy Cưới
+      <div class="fashion-closet">
+        <div class="fashion-tabs" role="tablist" aria-label="Loại trang phục">
+          <button class="tab-pill active" data-du-tab="dress" role="tab" aria-selected="true" type="button">Váy</button>
+          <button class="tab-pill" data-du-tab="hair" role="tab" aria-selected="false" type="button">Tóc</button>
+          <button class="tab-pill" data-du-tab="veil" role="tab" aria-selected="false" type="button">Voan</button>
         </div>
-        <div id="dressUpItemsGrid" class="flex-1 overflow-y-auto p-2 flex flex-col gap-2"></div>
+        <div id="dressUpItemsGrid" class="fashion-wardrobe-grid" aria-label="Các món trong tủ đồ"></div>
       </div>
     </div>
-  </div>
+    <footer class="fashion-footer"><button id="btnAssignPodium" class="lace-btn primary" type="button">Lưu lên bục</button><p id="dressUpActionHint"></p></footer>
+  </section>
+
+  <section id="modalBrideOrder" class="fashion-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="brideOrderTitle">
+    <div class="modal-card fashion-dialog">
+      <header class="fashion-header"><div><h2 id="brideOrderTitle">Hẹn với cô dâu</h2><p>Nghe mong muốn · chọn bộ vừa ý</p></div><button id="btnCloseBrideOrder" class="lace-btn" type="button">Đóng ✕</button></header>
+      <div id="brideOrderBrief" class="fashion-brief"></div>
+      <div class="fashion-dialog-body">
+        <div id="brideOrderHint" class="fashion-hint">Bộ váy cần đạt ít nhất 65/100 điểm và nằm trong ngân sách. Đồng hồ đang dừng để bạn yên tâm chọn đồ.</div>
+        <div class="fashion-order-preview">
+          <canvas id="brideOrderCanvas" aria-label="Bộ trang phục đề xuất"></canvas>
+          <div><h3 id="brideOrderLookName"></h3><p id="brideOrderPrice" class="fashion-order-price"></p><div id="brideOrderScore"></div></div>
+        </div>
+      </div>
+      <div class="fashion-order-actions">
+        <button id="btnStyleForBride" class="lace-btn primary" type="button">Phối váy · tóc · voan cho cô dâu</button>
+        <button id="btnApproveBrideLook" class="lace-btn" type="button">Duyệt bộ đang trưng bày & mời thử</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="modalAlbum" class="fashion-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="albumTitle">
+    <div class="modal-card fashion-dialog">
+      <header class="fashion-header"><div><h2 id="albumTitle">Album Mây Hồng</h2><p id="albumSubtitle"></p></div><button id="btnCloseAlbum" class="lace-btn" type="button">Đóng ✕</button></header>
+      <div class="fashion-tabs" role="tablist" aria-label="Nội dung album"><button class="tab-pill active" data-album-tab="photos" role="tab" aria-selected="true" type="button">Ảnh cô dâu</button><button class="tab-pill" data-album-tab="stories" role="tab" aria-selected="false" type="button">Câu chuyện</button></div>
+      <div class="fashion-album-scroll">
+        <div id="albumPhotos"><div id="albumCollection" class="fashion-collection"></div><div id="albumGrid" class="album-grid"></div><button id="btnMoreAlbum" class="lace-btn fashion-more hidden" type="button">Xem thêm kỷ niệm</button></div>
+        <div id="albumStories" class="hidden"></div>
+      </div>
+    </div>
+  </section>
+
 
   <!-- MODAL: 10 STAFF MANAGER -->
   <div id="modalStaff" class="hidden absolute inset-0 z-30 bg-[#4A2C2A]/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-2.5">
@@ -386,8 +397,10 @@
         <div class="w-full aspect-video rounded-2xl overflow-hidden border-2 border-[#D8A9B9] relative bg-[#F9EBF2]">
           <canvas id="catwalkCanvas" class="w-full h-full block"></canvas>
         </div>
+        <div class="catwalk-model-row"><label for="catwalkModelPicker">Đại diện</label><select id="catwalkModelPicker"></select><button id="btnCatwalkDressUp" class="lace-btn" type="button">Phối đồ</button></div>
+        <div id="catwalkScorePreview"></div>
         <div id="catwalkResultBox" class="hidden bg-[#FFF2F6] border-2 border-[#EBC7D6] rounded-2xl p-3 text-center text-xs"></div>
-        <p id="catwalkRewardNote" class="catwalk-rules"></p><p class="text-[11px] text-[#7A545B]">Đúng chủ đề được cộng điểm. Váy nhiều sao nhưng sai chủ đề không tự động thắng.</p>
+        <p id="catwalkRewardNote" class="catwalk-rules"></p><p class="text-[11px] text-[#7A545B]">Chủ đề 45 · Hài hòa 25 · Phụ kiện 15 · Người mẫu 15. Xem điểm trước khi thi; đổi tóc và voan có thể cải thiện kết quả.</p>
         <div class="flex items-center justify-between gap-2 catwalk-footer">
           <div id="catwalkModelNote" class="text-xs font-semibold text-[#6B4A50]">Đại diện: Bảo Trâm</div>
           <button id="btnRunCatwalk" type="button" class="lace-btn primary px-4 py-2 font-display font-bold text-xs cursor-pointer">🎬 Trình Diễn &amp; Chấm Điểm</button>
@@ -436,13 +449,17 @@
   </div>
   <div id="modalHelp" class="management-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
     <section class="modal-card management-dialog">
-      <header><h2 id="helpTitle">Một ngày làm chủ tiệm</h2><button id="btnCloseHelp" class="lace-btn" type="button">Đóng ✕</button></header>
+      <header><h2 id="helpTitle">Thiết kế cho từng cô dâu</h2><button id="btnCloseHelp" class="lace-btn" type="button">Đóng ✕</button></header>
       <div class="dialog-body">
         <ul>
-          <li><strong>Đón khách:</strong> khách ngắm váy rồi hiện bong bóng hồng. Chạm khách hoặc bấm <strong>Tư vấn</strong>.</li>
+          <li><strong>Đón khách:</strong> khách ngắm váy rồi hiện bong bóng hồng. Chạm khách hoặc bấm <strong>Tư vấn</strong> để xem phong cách, địa điểm cưới và ngân sách.</li>
+          <li><strong>Phối riêng:</strong> chọn <strong>Phối cho cô dâu</strong>, thử Váy, Tóc và Voan. Đủ 65 điểm và đúng ngân sách mới duyệt được. Bộ đã duyệt được giữ riêng cho khách.</li>
+          <li><strong>Hai loại giá:</strong> Xu mở khóa là chi phí tiệm mua món một lần. Giá bộ là báo giá cho cô dâu; ngân sách tính trên giá này trước thưởng tư vấn, phong cách, người mẫu và nâng cấp tiệm.</li>
+          <li><strong>Xưởng phối đồ:</strong> phối tự do từ menu để chuẩn bị bộ trưng bày; bấm Lưu lên bục để áp dụng. Quay lại hủy lựa chọn chưa lưu, các món đã mua vẫn thuộc tủ.</li>
+          <li><strong>Album:</strong> mỗi đơn đã thanh toán lưu bộ váy thật cùng điểm và ngày phục vụ vào 120 kỷ niệm gần nhất. Thu thập đủ 5 phong cách; dùng tim để mở 3 câu chuyện.</li>
           <li><strong>Thử váy:</strong> mỗi phòng phục vụ một khách. Khi phòng bận, khách xếp hàng. Thanh dưới chân thể hiện sự kiên nhẫn.</li>
           <li><strong>Thu tiền:</strong> chạm khách ở quầy hoặc bấm <strong>Thu tiền</strong>. Khách đúng phong cách sẽ trả thêm và tặng nhiều tim hơn.</li>
-          <li><strong>Thuê và tăng cấp:</strong> nhân viên giúp tư vấn/thu tiền tự động. Xem chỉ số hiện tại và cấp tiếp theo trước khi nâng.</li>
+          <li><strong>Thuê và tăng cấp:</strong> nhân viên giúp tư vấn/thu tiền tự động. Phục vụ chọn bộ phù hợp nhất đang trưng bày; khách có thể từ chối nếu chưa có bộ đáp ứng yêu cầu. Xem chỉ số hiện tại và cấp tiếp theo trước khi nâng.</li>
           <li><strong>Nâng cấp tiệm:</strong> mở phòng thử để giảm hàng chờ; thêm bục để trưng bày nhiều phong cách; tiệm cấp 3 tăng kiên nhẫn.</li>
           <li><strong>Catwalk:</strong> một lượt nhận thưởng mỗi ngày, thắng 180 Xu hoặc khích lệ 35 Xu. Lượt sau chỉ diễn thử. Chọn đúng chủ đề trước khi thi.</li>
           <li><strong>Thời gian:</strong> một ca dài 90 giây. Menu, mặt tiền, nút tạm dừng và chuyển sang ứng dụng khác đều dừng ca. Hướng dẫn đầu tiên không trừ thời gian.</li>
@@ -473,6 +490,8 @@
 </div>
 
 <script src="progress.js"></script>
+<script src="fashion.js"></script>
+<script src="fashion-preview.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
