@@ -60,14 +60,8 @@
     ICON_IMGS[k] = im;
   });
 
-  // 5 Intro Story Frames
-  const INTRO_STEPS = [
-    { panel: 0, exp: 2, text: 'Cuối cùng mình cũng cầm trên tay chìa khóa tiệm váy cưới cũ của bà ngoại rồi… Nhưng nơi này đúng là đã xuống cấp nhiều quá.' },
-    { panel: 1, exp: 1, text: 'Ôi trời, tường bong tróc hết cả, chỉ còn đúng 1 phòng thay đồ dùng được và 1 chiếc váy cưới trắng 1★ đơn giản nhất trên bục gỗ cũ!' },
-    { panel: 2, exp: 0, text: 'Không sao cả! Chỉ cần chiếc váy này còn sạch đẹp và mình còn thước dây trong tay, Tiệm Mây Hồng chắc chắn sẽ sống lại từ hôm nay.' },
-    { panel: 3, exp: 3, text: 'Mình sẽ gom góp từng đồng xu để sửa sang tiệm, mở đủ 4 bục trưng bày, tuyển 10 nhân viên và tiến tới Tuần Lễ Thời Trang Váy Cưới!' },
-    { panel: 3, exp: 0, text: 'A, tiếng chuông cửa vang lên rồi kìa! Hít một hơi thật sâu nào — chính thức mở cửa Ngày 1 thôi!' }
-  ];
+  // Narrative data is authoritative; the legacy config cannot overwrite it.
+  const INTRO_STEPS = window.MayHongStory.intro;
 
   // 4 Styles + Starter 1★
   const STYLES = {
@@ -140,10 +134,10 @@
   const PODIUM_COSTS = [0, 80, 180, 320];
   const BOOTH_COSTS  = [0, 80, 160, 260];
   const SHOP_LEVELS = [
-    { lv: 1, name: 'Tiệm Cũ Rách Nát', cost: 0,   desc: 'Tường bong tróc, bụi bặm Ngày 1' },
-    { lv: 2, name: 'Tiệm Kem Hồng Sạch Đẹp', cost: 90,  desc: 'Sơn tường pastel, vá sàn, xóa mạng nhện' },
-    { lv: 3, name: 'Tiệm Phố Hoa Pastel', cost: 220, desc: 'Thêm đèn dây, bàn trà & sofa (+25% kiên nhẫn)' },
-    { lv: 4, name: 'Nhà Mốt Mây Hồng 5★', cost: 420, desc: 'Đèn chùm pha lê, bục viền vàng (+25% Xu)' }
+    { lv: 1, name: 'Tiệm Của Bà', cost: 0,   desc: 'Cửa tiệm cũ, còn chờ những cuộc hẹn mới' },
+    { lv: 2, name: 'Tiệm Ấm Sáng', cost: 90,  desc: 'Sửa tường, vá sàn, đón khách trong căn phòng sáng hơn' },
+    { lv: 3, name: 'Tiệm Mùa Hoa', cost: 220, desc: 'Thêm đèn dây, bàn trà & sofa (+25% kiên nhẫn)' },
+    { lv: 4, name: 'Nhà May Mây Hồng', cost: 420, desc: 'Đèn chùm pha lê, bục viền vàng (+25% Xu)' }
   ];
 
   // State
@@ -213,7 +207,7 @@
   // One authoritative shift state. Opening a screen never starts a new shift.
   const PAUSE_PANELS = ['overlayLogin', 'overlayIntro', 'overlayExterior', 'overlayDayEnd',
     'modalDressUp', 'modalStaff', 'modalDecor', 'modalCatwalk', 'modalRank',
-    'modalMissions', 'modalHelp', 'modalPause', 'modalImport', 'modalBrideOrder', 'modalAlbum'];
+    'modalMissions', 'modalHelp', 'modalPause', 'modalImport', 'modalBrideOrder', 'modalAlbum', 'modalStoryReader'];
   let storageAvailable = true;
   let protectedSaveKey = null;
   let pendingImport = null;
@@ -398,7 +392,7 @@
       sCtx.lineWidth = 1;
       sCtx.stroke();
       sCtx.fillStyle = '#4A2C2A';
-      sCtx.font = '700 9px "Plus Jakarta Sans", sans-serif';
+      sCtx.font = '700 9px "Times New Roman", "Liberation Serif", serif';
       sCtx.textAlign = 'center';
       sCtx.fillText(text, x, h * 0.19 + 25);
     });
@@ -546,6 +540,9 @@
     Object.assign(state, JSON.parse(JSON.stringify(DEFAULT_STATE)));
     brideOrderId = null;
     fashionDraft = null;
+    introReturnTo = null;
+    storyReaderId = null;
+    storyReaderPage = 0;
     autosaveElapsed = 0;
     pendingImport = null;
     protectedSaveKey = null;
@@ -704,54 +701,274 @@
   }
 
 
-  // Intro Cutscene Rendering
+  // v8 storybook: source rectangles isolate each chibi illustration from page lettering.
   let introIdx = 0;
-  function renderIntro() {
-    const step = INTRO_STEPS[introIdx];
-    document.getElementById('introText').textContent = step.text;
-    document.getElementById('introStepLabel').textContent = 'Khung ' + (introIdx + 1) + ' / ' + INTRO_STEPS.length;
-    document.getElementById('btnIntroNext').textContent = introIdx === INTRO_STEPS.length - 1 ? '✨ Mở Cửa Ngày 1!' : 'Tiếp tục →';
+  let introReturnTo = null;
+  let storyReaderId = null;
+  let storyReaderPage = 0;
+  const storyImageCache = Object.create(null);
 
-    const pCan = document.getElementById('introPanelCanvas');
-    const pCtx = pCan.getContext('2d');
-    pCan.width = 480; pCan.height = 270;
-    if (IMGS.intro_4.complete && IMGS.intro_4.naturalWidth) {
-      const col = step.panel % 2;
-      const row = Math.floor(step.panel / 2);
-      const sw = IMGS.intro_4.naturalWidth / 2;
-      const sh = IMGS.intro_4.naturalHeight / 2;
-      pCtx.drawImage(IMGS.intro_4, col * sw, row * sh, sw, sh, 0, 0, 480, 270);
-    }
-
-    const eCan = document.getElementById('introPortraitCanvas');
-    const eCtx = eCan.getContext('2d');
-    eCan.width = 140; eCan.height = 140;
-    eCtx.clearRect(0, 0, 140, 140);
-    if (IMGS.owner_exp.complete && IMGS.owner_exp.naturalWidth) {
-      const col = step.exp % 2;
-      const row = Math.floor(step.exp / 2);
-      const sw = IMGS.owner_exp.naturalWidth / 2;
-      const sh = IMGS.owner_exp.naturalHeight / 2;
-      eCtx.drawImage(IMGS.owner_exp, col * sw, row * sh, sw, sh, 0, 0, 140, 140);
-    }
+  function storyChapter(id) {
+    return window.MayHongStory.chapters.find(chapter => chapter.id === id) || null;
   }
-
+  function storyImage(src) {
+    if (!storyImageCache[src]) {
+      const img = new Image();
+      storyImageCache[src] = img;
+      img.decoding = 'async';
+      img.addEventListener('load', () => {
+        img._storyFailed = false;
+        refreshStoryArt();
+      });
+      img.addEventListener('error', () => {
+        img._storyFailed = true;
+        refreshStoryArt();
+      });
+      img.src = src;
+    }
+    return storyImageCache[src];
+  }
+  function drawStoryScene(canvas, scene) {
+    if (typeof canvas === 'string') canvas = document.getElementById(canvas);
+    if (!canvas || !scene) return false;
+    canvas._storyScene = scene;
+    canvas.dataset.storyArt = scene.id || scene.image;
+    canvas.setAttribute('role','img');
+    canvas.setAttribute('aria-label',scene.alt || scene.title || 'Minh họa Mây Hồng');
+    const img = storyImage(scene.image);
+    const imageSize = Array.isArray(scene.imageSize) ? scene.imageSize : [900,600];
+    const imageWidth = img.naturalWidth || imageSize[0] || 900;
+    const imageHeight = img.naturalHeight || imageSize[1] || 600;
+    const rect = scene.sourceRect;
+    let sx, sy, sw, sh;
+    if (Array.isArray(rect) && rect.length === 4 && rect.every(Number.isFinite) &&
+        rect[0] >= 0 && rect[1] >= 0 && rect[2] > 0 && rect[3] > 0 &&
+        rect[0]+rect[2] <= 1+1e-9 && rect[1]+rect[3] <= 1+1e-9) {
+      sx = rect[0]*imageWidth;
+      sy = rect[1]*imageHeight;
+      sw = Math.min(rect[2],1-rect[0])*imageWidth;
+      sh = Math.min(rect[3],1-rect[1])*imageHeight;
+    } else {
+      // Older text-only/grid story definitions can still be rendered safely.
+      const columns = Math.max(1,Math.floor(scene.columns || 1));
+      const rows = Math.max(1,Math.floor(scene.rows || 1));
+      const frame = Math.max(0,Math.min(columns*rows-1,Math.floor(scene.frame || 0)));
+      sw = imageWidth/columns;
+      sh = imageHeight/rows;
+      sx = (frame%columns)*sw;
+      sy = Math.floor(frame/columns)*sh;
+    }
+    // The intrinsic dimensions and CSS use the same ratio: no cropped faces or stretched art.
+    canvas.width = 900;
+    canvas.height = Math.max(1,Math.round(900*sh/sw));
+    canvas.style.setProperty('--story-aspect', sw + ' / ' + sh);
+    canvas.style.aspectRatio = sw + ' / ' + sh;
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle = '#f4eadd';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    if (!img.complete || !img.naturalWidth || !img.naturalHeight) {
+      canvas.dataset.storyLoad = img._storyFailed ? 'unavailable' : 'loading';
+      ctx.fillStyle = '#805e54';
+      ctx.font = '26px "Times New Roman", "Liberation Serif", serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(img._storyFailed ? 'Ảnh chưa tải được. Bạn vẫn có thể đọc truyện.' : 'Đang mở tranh minh họa…',canvas.width/2,canvas.height/2);
+      return false;
+    }
+    canvas.dataset.storyLoad = 'ready';
+    ctx.drawImage(img,sx,sy,sw,sh,0,0,canvas.width,canvas.height);
+    return true;
+  }
+  function refreshStoryArt() {
+    document.querySelectorAll('canvas[data-story-art]').forEach(canvas => {
+      if (canvas._storyScene) drawStoryScene(canvas,canvas._storyScene);
+    });
+  }
+  function storyParagraphs(id, text) {
+    const box = document.getElementById(id);
+    box.innerHTML = '';
+    String(text || '').split(/\n\s*\n/).forEach(paragraph => {
+      if (!paragraph.trim()) return;
+      const p = document.createElement('p');
+      p.className = 'story-paragraph';
+      p.textContent = paragraph.trim();
+      box.appendChild(p);
+    });
+  }
+  function renderIntro(resetScroll = true) {
+    introIdx = Math.max(0,Math.min(INTRO_STEPS.length-1,introIdx));
+    const step = INTRO_STEPS[introIdx];
+    setText('introBookTitle',window.MayHongStory.title);
+    setText('introSceneTitle',step.title);
+    setText('introSpeaker',step.speaker);
+    setText('introStepLabel','Lời mở đầu · ' + (introIdx+1) + '/' + INTRO_STEPS.length);
+    setText('introReadingProgress','Cảnh ' + (introIdx+1) + ' trong ' + INTRO_STEPS.length);
+    setText('btnIntroNext',introIdx===INTRO_STEPS.length-1 ? (introReturnTo ? 'Trở lại tiệm' : 'Đón vị khách đầu tiên') : 'Trang tiếp');
+    setText('btnSkipIntro',state.introSeen ? 'Đóng ✕' : 'Đọc sau');
+    document.getElementById('btnIntroPrev').disabled = introIdx===0;
+    storyParagraphs('introText',step.text);
+    drawStoryScene('introPanelCanvas',step);
+    if (resetScroll) document.getElementById('introScroll').scrollTop=0;
+  }
+  function openIntroStory(returnTo) {
+    introReturnTo = returnTo && document.getElementById(returnTo) ? returnTo : null;
+    if (introReturnTo) document.getElementById(introReturnTo).classList.add('hidden');
+    introIdx=0;
+    document.getElementById('overlayIntro').classList.remove('hidden');
+    renderIntro();
+    updateHUD();
+    document.getElementById('btnIntroNext').focus({preventScroll:true});
+    return true;
+  }
+  function moveIntroPage(direction) {
+    if (!isPanelOpen('overlayIntro')) return false;
+    const next = Math.max(0,Math.min(INTRO_STEPS.length-1,introIdx+direction));
+    if (next===introIdx) return false;
+    introIdx=next;
+    renderIntro();
+    return true;
+  }
   function showExteriorScreen() {
-    const lvObj = SHOP_LEVELS[state.shopLevel - 1];
-    setText('extCapacityBadge', '👰 Bục: ' + state.unlockedPodiums + '/4 · Cấp ' +
-      state.shopLevel + ' (' + lvObj.name + ')');
-    setText('btnEnterShop', state.shiftStatus === 'active' ? '🚪 Tiếp tục ca đang chơi' :
-      state.shiftStatus === 'ended' ? '📋 Xem tổng kết hôm nay' : '🚪 Mở cửa Ngày ' + state.day);
+    const lvObj=SHOP_LEVELS[state.shopLevel-1];
+    setText('extCapacityBadge','Bục ' + state.unlockedPodiums + '/4 · ' + lvObj.name);
+    setText('btnEnterShop',state.shiftStatus==='active' ? 'Tiếp tục ca đang chơi' : state.shiftStatus==='ended' ? 'Xem tổng kết hôm nay' : 'Mở cửa · Ngày ' + state.day);
     document.getElementById('overlayExterior').classList.remove('hidden');
     updateHUD();
   }
-
   function finishIntro() {
-    state.introSeen = true;
+    state.introSeen=true;
     saveGame();
     document.getElementById('overlayIntro').classList.add('hidden');
-    showExteriorScreen();
+    const returnTo=introReturnTo;
+    introReturnTo=null;
+    if (returnTo && document.getElementById(returnTo)) {
+      document.getElementById(returnTo).classList.remove('hidden');
+      if (returnTo==='modalAlbum') renderAlbum();
+      updateHUD();
+    } else showExteriorScreen();
   }
+  function openStoryChapter(id) {
+    const chapter=storyChapter(id);
+    if (!chapter || !state.unlockedStories.includes(id)) return false;
+    storyReaderId=id;
+    storyReaderPage=0;
+    document.getElementById('modalAlbum').classList.add('hidden');
+    document.getElementById('modalStoryReader').classList.remove('hidden');
+    renderStoryReader();
+    updateHUD();
+    document.getElementById('btnCloseStoryReader').focus({preventScroll:true});
+    return true;
+  }
+  function renderStoryReader(resetScroll=true) {
+    const chapter=storyChapter(storyReaderId);
+    if (!chapter) return false;
+    storyReaderPage=Math.max(0,Math.min(chapter.scenes.length-1,storyReaderPage));
+    const scene=chapter.scenes[storyReaderPage];
+    setText('storyChapterTitle',chapter.title);
+    setText('storyChapterSubtitle',chapter.subtitle);
+    setText('storySceneTitle',scene.title);
+    setText('storySpeaker',scene.speaker);
+    setText('storyPageLabel','Chương ' + (window.MayHongStory.chapters.indexOf(chapter)+1) + ' · ' + (storyReaderPage+1) + '/' + chapter.scenes.length);
+    setText('storyReadingProgress','Cảnh ' + (storyReaderPage+1) + ' trong ' + chapter.scenes.length);
+    setText('btnStoryNext',storyReaderPage===chapter.scenes.length-1 ? 'Về nhật ký' : 'Trang tiếp');
+    document.getElementById('btnStoryPrev').disabled=storyReaderPage===0;
+    storyParagraphs('storyText',scene.text);
+    drawStoryScene('storySceneCanvas',scene);
+    if (resetScroll) document.getElementById('storyReaderScroll').scrollTop=0;
+    return true;
+  }
+  function moveStoryPage(direction) {
+    if (!isPanelOpen('modalStoryReader')) return false;
+    const chapter=storyChapter(storyReaderId);
+    if (!chapter) return false;
+    const next=Math.max(0,Math.min(chapter.scenes.length-1,storyReaderPage+direction));
+    if (next===storyReaderPage) return false;
+    storyReaderPage=next;
+    return renderStoryReader();
+  }
+  function closeStoryReader() {
+    document.getElementById('modalStoryReader').classList.add('hidden');
+    const closedId=storyReaderId;
+    storyReaderId=null;
+    storyReaderPage=0;
+    albumTab='stories';
+    document.getElementById('modalAlbum').classList.remove('hidden');
+    renderAlbum();
+    updateHUD();
+    document.querySelector('[data-read-story="' + closedId + '"]')?.focus({preventScroll:true});
+  }
+  function renderStoryShelf(stories) {
+    stories.innerHTML='';
+    const prologue=document.createElement('article');
+    prologue.className='story-shelf-card story-prologue-card';
+    const pLabel=document.createElement('span');pLabel.className='story-eyebrow';pLabel.textContent='Lời mở đầu · Đọc miễn phí';
+    const pTitle=document.createElement('h3');pTitle.textContent=window.MayHongStory.title;
+    const pText=document.createElement('p');pText.textContent=window.MayHongStory.subtitle;
+    const pButton=document.createElement('button');pButton.type='button';pButton.className='lace-btn';pButton.textContent='Đọc lời mở đầu';
+    pButton.dataset.readPrologue='true';
+    pButton.addEventListener('click',()=>openIntroStory('modalAlbum'));
+    prologue.append(pLabel,pTitle,pText,pButton);
+    stories.appendChild(prologue);
+    FASHION_STORIES.forEach((rule,index)=>{
+      const chapter=storyChapter(rule.id);
+      if (!chapter) return;
+      const unlocked=state.unlockedStories.includes(rule.id);
+      const article=document.createElement('article');article.className='story-shelf-card' + (unlocked ? ' is-unlocked' : '');
+      const canvas=document.createElement('canvas');canvas.className='story-shelf-art';
+      const info=document.createElement('div');info.className='story-shelf-info';
+      const label=document.createElement('span');label.className='story-eyebrow';label.textContent='Chương ' + (index+1) + ' · ' + chapter.scenes.length + ' cảnh';
+      const title=document.createElement('h3');title.textContent=chapter.title;
+      const summary=document.createElement('p');summary.textContent=chapter.summary;
+      const requirement=document.createElement('p');requirement.className='story-unlock-note';
+      requirement.textContent=unlocked ? 'Đã mở · Có thể đọc lại bất cứ lúc nào' : rule.hint + ' · ' + rule.cost + ' tim';
+      const button=document.createElement('button');button.type='button';button.className='lace-btn ' + (unlocked ? '' : 'primary');
+      if (unlocked) {
+        button.textContent='Đọc chương này';button.dataset.readStory=rule.id;
+        button.addEventListener('click',()=>openStoryChapter(rule.id));
+      } else {
+        button.textContent=!storyRequirement(rule) ? 'Cần thêm kỷ niệm' : state.hearts<rule.cost ? 'Cần ' + rule.cost + ' tim' : 'Mở & đọc · ' + rule.cost + ' tim';
+        button.disabled=!storyRequirement(rule) || state.hearts<rule.cost;
+        button.dataset.storyId=rule.id;
+        button.addEventListener('click',()=>{if(unlockStory(rule.id)) openStoryChapter(rule.id);});
+      }
+      info.append(label,title,summary,requirement,button);
+      article.append(canvas,info);
+      stories.appendChild(article);
+      drawStoryScene(canvas,chapter.scenes[0]);
+    });
+  }
+  function bindStoryButtons() {
+    document.getElementById('btnIntroPrev').addEventListener('click',()=>{sfxClick();moveIntroPage(-1);});
+    document.getElementById('btnReadPrologue').addEventListener('click',()=>openIntroStory('overlayExterior'));
+    document.getElementById('btnCloseStoryReader').addEventListener('click',closeStoryReader);
+    document.getElementById('btnStoryPrev').addEventListener('click',()=>{sfxClick();moveStoryPage(-1);});
+    document.getElementById('btnStoryNext').addEventListener('click',()=>{
+      const chapter=storyChapter(storyReaderId);
+      if (!chapter) return;
+      sfxClick();
+      if (storyReaderPage===chapter.scenes.length-1) closeStoryReader();
+      else moveStoryPage(1);
+    });
+    document.addEventListener('keydown',event=>{
+      if (event.altKey || event.ctrlKey || event.metaKey || /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)) return;
+      const reader=isPanelOpen('modalStoryReader');
+      const intro=isPanelOpen('overlayIntro');
+      if (!reader && !intro) return;
+      if (!['ArrowLeft','ArrowRight','Escape'].includes(event.key)) return;
+      event.preventDefault();
+      if (event.key==='Escape') { if(reader) closeStoryReader(); else finishIntro(); }
+      else if(reader) moveStoryPage(event.key==='ArrowLeft' ? -1 : 1);
+      else moveIntroPage(event.key==='ArrowLeft' ? -1 : 1);
+    });
+    if (document.fonts && document.fonts.load) {
+      Promise.all([document.fonts.load('16px "Liberation Serif"'),document.fonts.load('700 16px "Liberation Serif"'),document.fonts.ready]).then(()=>{
+        refreshStoryArt();
+        if (isPanelOpen('modalDressUp')) renderDressUp();
+        if (isPanelOpen('modalCatwalk')) drawCatwalk(state.catwalkRunning ? Math.min(1,state.catwalkTime/2.2) : 0);
+      }).catch(()=>{});
+    }
+  }
+
 
   function startDay() {
     if (state.shiftStatus !== 'ready') return false;
@@ -1033,7 +1250,7 @@
     if (state.tutorialActive && state.spawnedToday >= 1) return false;
     if (state.customers.filter(c => c.phase !== 'exit').length >= Math.min(8, 3 + state.unlockedPodiums)) return false;
     const isCouple = !state.tutorialActive && state.day >= 2 && Math.random() < 0.35;
-    const spriteIdx = isCouple ? Math.floor(Math.random() * 5) : Math.floor(Math.random() * (state.day === 1 ? 6 : 10));
+    const spriteIdx = state.tutorialActive ? 0 : isCouple ? Math.floor(Math.random() * 5) : Math.floor(Math.random() * (state.day === 1 ? 6 : 10));
     const activePodiums = [];
     for (let i = 0; i < state.unlockedPodiums; i++) if (state.podiumModels[i]) activePodiums.push(i);
     const targetPodium = activePodiums.length ? activePodiums[Math.floor(Math.random() * activePodiums.length)] : 0;
@@ -1338,10 +1555,10 @@
         sCtx.fillStyle = '#A88267';
         sCtx.fillRect(bx + 2, by + 22, bw - 4, 8);
         sCtx.fillRect(bx + 2, by + 36, bw - 4, 8);
-        sCtx.font = '14px sans-serif';
+        sCtx.font = '14px "Times New Roman", "Liberation Serif", serif';
         sCtx.textAlign = 'center';
         sCtx.fillText('🔒', bp.x * w, by + 34);
-        sCtx.font = '700 9px "Plus Jakarta Sans", sans-serif';
+        sCtx.font = '700 9px "Times New Roman", "Liberation Serif", serif';
         sCtx.fillStyle = '#4A2C2A';
         sCtx.fillText(BOOTH_COSTS[idx] + ' Xu', bp.x * w, by + bh + 11);
       }
@@ -1360,7 +1577,7 @@
         sCtx.fillStyle = '#FFF9F4';
         sCtx.beginPath(); sCtx.ellipse(w*tx, h*0.38, 22, 13, 0, 0, Math.PI*2); sCtx.fill();
         sCtx.strokeStyle = '#8A5D58'; sCtx.lineWidth = 1.8; sCtx.stroke();
-        sCtx.font = '13px sans-serif'; sCtx.textAlign = 'center';
+        sCtx.font = '13px "Times New Roman", "Liberation Serif", serif'; sCtx.textAlign = 'center';
         sCtx.fillText('☕', w*tx, h*0.38 + 4);
       });
       // Pink waiting sofa on right
@@ -1400,9 +1617,9 @@
       sCtx.stroke();
 
       if (!unlocked) {
-        sCtx.font = '20px sans-serif'; sCtx.textAlign = 'center';
+        sCtx.font = '20px "Times New Roman", "Liberation Serif", serif'; sCtx.textAlign = 'center';
         sCtx.fillText('🔒', px, py + 4);
-        sCtx.font = '700 10px "Plus Jakarta Sans", sans-serif';
+        sCtx.font = '700 10px "Times New Roman", "Liberation Serif", serif';
         sCtx.fillStyle = '#4A2C2A';
         sCtx.fillText('Mở: ' + PODIUM_COSTS[idx] + ' Xu', px, py + 32);
       } else if (!mId) {
@@ -1410,9 +1627,9 @@
         sCtx.beginPath(); sCtx.arc(px, py - 24, 16, 0, Math.PI*2);
         sCtx.fillStyle = '#FFF2F6'; sCtx.fill();
         sCtx.strokeStyle = '#8A5D58'; sCtx.lineWidth = 2; sCtx.stroke();
-        sCtx.font = '800 20px "Baloo 2", sans-serif'; sCtx.fillStyle = '#8A5D58'; sCtx.textAlign = 'center';
+        sCtx.font = '800 20px "Times New Roman", "Liberation Serif", serif'; sCtx.fillStyle = '#8A5D58'; sCtx.textAlign = 'center';
         sCtx.fillText('+', px, py - 17);
-        sCtx.font = '700 10px "Plus Jakarta Sans", sans-serif'; sCtx.fillStyle = '#A62B5C';
+        sCtx.font = '700 10px "Times New Roman", "Liberation Serif", serif'; sCtx.fillStyle = '#A62B5C';
         sCtx.fillText('Xuất chiến', px, py + 30);
       } else {
         const stDef = STAFF_DEFS.find(x => x.id === mId);
@@ -1426,7 +1643,7 @@
         rrect(sCtx, px - 42, py + 17, 84, 17, 8);
         sCtx.fillStyle = '#FFFDFC'; sCtx.fill();
         sCtx.strokeStyle = '#D8A9B9'; sCtx.lineWidth = 1.5; sCtx.stroke();
-        sCtx.font = '700 9.5px "Plus Jakarta Sans", sans-serif';
+        sCtx.font = '700 9.5px "Times New Roman", "Liberation Serif", serif';
         sCtx.fillStyle = ev.style.color; sCtx.textAlign = 'center';
         sCtx.fillText(ev.style.name + ' · ' + ev.basePay + 'Xu', px, py + 29);
       }
@@ -1482,7 +1699,7 @@
       if (showExpr && IMGS.bride_exp && IMGS.bride_exp.complete) {
         drawGridSprite(sCtx, IMGS.bride_exp, 2, 2, c.emotionIdx || 0, bx + 13, cy - 71 + bob, 22, 0, false);
       }
-      sCtx.font = '700 9px "Plus Jakarta Sans", sans-serif';
+      sCtx.font = '700 9px "Times New Roman", "Liberation Serif", serif';
       sCtx.fillStyle = badgeColor; sCtx.textAlign = 'center';
       sCtx.fillText(badgeText, bx + bw/2 + (showExpr ? 8 : 0), cy - 79 + bob);
     });
@@ -1501,7 +1718,7 @@
     }
     rrect(sCtx, ox - 28, oy - 88 + obob, 56, 15, 7);
     sCtx.fillStyle = '#D64B82'; sCtx.fill();
-    sCtx.font = '700 9px "Plus Jakarta Sans", sans-serif';
+    sCtx.font = '700 9px "Times New Roman", "Liberation Serif", serif';
     sCtx.fillStyle = '#FFFFFF'; sCtx.textAlign = 'center';
     sCtx.fillText('Minh Anh', ox, oy - 77 + obob);
 
@@ -1511,7 +1728,7 @@
     state.floats.forEach(f => {
       sCtx.save();
       sCtx.globalAlpha = Math.max(0, Math.min(1, f.life));
-      sCtx.font = '800 13px "Baloo 2", sans-serif';
+      sCtx.font = '800 13px "Times New Roman", "Liberation Serif", serif';
       sCtx.textAlign = 'center';
       sCtx.lineWidth = 3; sCtx.strokeStyle = '#FFFFFF';
       sCtx.strokeText(f.text, f.x * w, f.y * h);
@@ -1619,16 +1836,10 @@
   let albumLimit = 12;
   let albumTab = 'photos';
   const FASHION_STORIES = [
-    {id:'grandma', icon:'🧵', title:'Đường kim của bà', cost:10, required:1,
-      hint:'Hoàn thành 1 đơn hàng',
-      text:'Dưới đáy hộp chỉ, Minh Anh tìm thấy một mẩu giấy đã ngả màu: “Váy đẹp nhất là chiếc váy khiến cô dâu thấy mình là chính mình.” Bà từng khâu thêm một chiếc túi nhỏ vào váy cưới để khách mang theo ảnh mẹ. Minh Anh đặt mẩu giấy cạnh gương. Từ hôm nay, mỗi buổi tư vấn ở Mây Hồng bắt đầu bằng một câu hỏi: Bạn muốn nhớ điều gì nhất trong ngày cưới? '},
-    {id:'garden', icon:'🌷', title:'Lời hẹn trong vườn', cost:18, required:3,
-      hint:'Hoàn thành 3 đơn hàng',
-      text:'Một cô dâu mang đến tiệm nhành hoa nhỏ thay cho ảnh mẫu. Cô sẽ làm lễ trong khu vườn nơi hai người gặp nhau. Minh Anh chọn dáng váy nhẹ và voan vừa phải, để cô có thể tự tay cài hoa mà không vướng víu. Khi thử xong, cô dâu xoay một vòng rồi bật cười. Vài tuần sau, tiệm nhận được tấm thiệp có cánh hoa ép: “Cảm ơn vì đã nghe câu chuyện của mình.”'},
-    {id:'seaside', icon:'🐚', title:'Bức thư từ biển', cost:25, required:1, venue:'beach',
-      hint:'Hoàn thành 1 đơn cưới bên bờ biển',
-      text:'Ngày cưới được dời ra bãi biển sau một mùa mưa dài. Cô dâu lo gió sẽ làm tung khăn voan. Minh Anh thử tóc tết gọn, phụ kiện nhẹ và một chiếc váy đủ thoải mái để bước trên cát. Thư gửi về không có ảnh chụp tạo dáng; chỉ có hai dấu chân và dòng chữ: “Mình đã chạy thật nhanh tới người mình thương.” Minh Anh ghim lá thư lên bảng kỷ niệm của tiệm.'}
-  ];
+    {id:'grandma',icon:'🧵',cost:10,required:1,hint:'Hoàn thành 1 đơn hàng'},
+    {id:'garden',icon:'🌷',cost:18,required:3,hint:'Hoàn thành 3 đơn hàng'},
+    {id:'seaside',icon:'🐚',cost:25,required:1,venue:'beach',hint:'Hoàn thành 1 đơn cưới bên biển'}
+  ].map(rule=>Object.assign(rule,{title:storyChapter(rule.id).title}));
 
   function copyFashionOutfit(outfit) {
     return Object.assign({top:'t0', skirt:'s0', mode:'full'}, FASHION.normalizeOutfit(outfit || {}), {mode:'full'});
@@ -1655,7 +1866,7 @@
       c.assignedModelId = modelId;
     } else if (state.tutorialActive) {
       c.request = {id:'first-bride-' + c.id, style:'simple', venue:'garden', budget:120,
-        isCouple:false, brief:'Mình muốn một chiếc váy giản dị cho lễ cưới nhỏ trong vườn. Bộ trắng có sẵn của tiệm rất hợp đó!'};
+        isCouple:false, brief:'Mình là Hà Vy, đến thử lần cuối bộ váy cho lễ cưới trong vườn nhà. Mình muốn bước đi và ngồi cạnh mẹ thật thoải mái. Bộ trắng giản dị 75 Xu đã vừa ngân sách rồi.'};
     } else {
       c.request = FASHION.requestFor(c, state.day);
     }
@@ -1994,24 +2205,7 @@
       drawFashionPreview(canvas,entry.outfit,entry.modelId,255);
     });
     document.getElementById('btnMoreAlbum').classList.toggle('hidden',state.bridalAlbum.length <= albumLimit);
-    const stories = document.getElementById('albumStories');
-    stories.innerHTML = '';
-    FASHION_STORIES.forEach(story => {
-      const unlocked = state.unlockedStories.includes(story.id);
-      const article = document.createElement('article'); article.className = 'fashion-story';
-      const title = document.createElement('h3'); title.textContent = story.icon + ' ' + story.title;
-      const text = document.createElement('p'); text.textContent = unlocked ? story.text : story.hint + ' · Mở bằng ' + story.cost + ' tim.';
-      article.append(title,text);
-      if (!unlocked) {
-        const button = document.createElement('button'); button.type = 'button'; button.className = 'lace-btn primary';
-        button.textContent = !storyRequirement(story) ? 'Chưa đủ kỷ niệm' : state.hearts < story.cost ? 'Cần ' + story.cost + ' tim' : 'Mở câu chuyện · ' + story.cost + ' tim';
-        button.disabled = !storyRequirement(story) || state.hearts < story.cost;
-        button.dataset.storyId = story.id;
-        button.addEventListener('click',()=>unlockStory(story.id));
-        article.appendChild(button);
-      }
-      stories.appendChild(article);
-    });
+    renderStoryShelf(document.getElementById('albumStories'));
   }
   function bindFashionButtons() {
     const toast = document.getElementById('toast');
@@ -2299,6 +2493,7 @@
   }
 
   bindFashionButtons();
+  bindStoryButtons();
 
   // Bind UI Buttons
   document.getElementById('btnIntroNext').addEventListener('click', () => {
@@ -2347,10 +2542,7 @@
 
   document.getElementById('btnReplayIntro').addEventListener('click', () => {
     sfxClick();
-    document.getElementById('modalRank').classList.add('hidden');
-    introIdx = 0;
-    document.getElementById('overlayIntro').classList.remove('hidden');
-    renderIntro();
+    openIntroStory('modalRank');
   });
 
   document.getElementById('btnExportJson').addEventListener('click', exportProgress);
@@ -2472,7 +2664,7 @@
   async function applyExternalConfig() {
     if (location.protocol === 'file:') return;
     try {
-      const res = await fetch('./game-config.json', { cache: 'no-store' });
+      const res = await fetch('./game-config.json?v=8', { cache: 'no-store' });
       if (!res.ok) return;
       const cfg = await res.json();
       if (cfg.balance) {
@@ -2484,13 +2676,6 @@
           for (let i = 0; i < 4; i++) SHOP_LEVELS[i].cost = cfg.balance.shopLevelCosts[i];
         }
       }
-      if (Array.isArray(cfg.story) && cfg.story.length >= 5) {
-        const emMap = { happy: 0, surprised: 1, thinking: 2, proud: 3 };
-        for (let i = 0; i < 5; i++) {
-          if (cfg.story[i].text) INTRO_STEPS[i].text = cfg.story[i].text;
-          if (cfg.story[i].emotion in emMap) INTRO_STEPS[i].exp = emMap[cfg.story[i].emotion];
-        }
-      }
       if (cfg.assets && typeof cfg.assets === 'object') {
         Object.keys(cfg.assets).forEach(k => { if (cfg.assets[k] && IMGS[k]) IMGS[k].src = cfg.assets[k]; });
       }
@@ -2499,7 +2684,10 @@
     } catch (e) {}
   }
 
+  let gameInitialized = false;
   window.onload = function() {
+    if (gameInitialized) return;
+    gameInitialized = true;
     applyExternalConfig();
     resizeShopCanvas();
     document.getElementById('overlayIntro').classList.add('hidden');
@@ -2513,4 +2701,7 @@
     rafId = requestAnimationFrame(loop);
   };
   bindManagementButtons();
+  // The bottom-of-body script is ready before large illustrations finish loading.
+  // A later native load event must not reopen the login screen during play.
+  window.onload();
 })();

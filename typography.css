@@ -1,0 +1,100 @@
+/* Mây Hồng v8 — requested Times New Roman typography.
+   Times New Roman is used when installed on the device. The bundled, honestly
+   named Liberation Serif is an offline fallback, not a Times New Roman file.
+   Keep this stylesheet after the other game styles and the inline base styles. */
+@font-face {
+  font-family: "Liberation Serif";
+  src: url("vendor/fonts/LiberationSerif-Regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Liberation Serif";
+  src: url("vendor/fonts/LiberationSerif-Bold.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Liberation Serif";
+  src: url("vendor/fonts/LiberationSerif-Italic.ttf") format("truetype");
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Liberation Serif";
+  src: url("vendor/fonts/LiberationSerif-BoldItalic.ttf") format("truetype");
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+}
+:root {
+  --font-story: "Times New Roman", "Liberation Serif", "Times", serif;
+}
+html, body, #phoneShell, #phoneShell *,
+button, input, select, textarea, .font-display {
+  font-family: var(--font-story) !important;
+}
+body { font-size: 16px; }
+button, input, select, textarea {
+  letter-spacing: normal;
+}
+#phoneShell input[type="text"],
+#phoneShell input[type="password"],
+#phoneShell select {
+  font-size: 16px;
+  line-height: 1.25;
+}
+/* Longer scenes remain readable on a narrow phone; the story viewer scrolls. */
+#introText, #storyText, .story-copy, .narrative-copy {
+  font-size: 18px !important;
+  line-height: 1.58 !important;
+  font-weight: 400;
+  letter-spacing: 0;
+  overflow-wrap: break-word;
+  text-align: left;
+}
+.story-copy p, .narrative-copy p, .story-paragraph {
+  margin: 0 0 .9em;
+}
+.story-copy p:last-child, .narrative-copy p:last-child {
+  margin-bottom: 0;
+}
+.story-reader h2, .story-reader h3, .narrative-title {
+  line-height: 1.18;
+  font-weight: 700;
+}
+.story-reader button, .narrative-actions button {
+  font-size: 16px;
+  line-height: 1.25;
+}
+/* Modest size increases for serif text, without changing the gameplay layout. */
+.management-dialog .dialog-body { font-size: 15px; line-height: 1.6; }
+.fashion-story p { font-size: 16px; line-height: 1.6; }
+.fashion-story h3 { font-size: 22px; }
+.fashion-hint, .fashion-brief { font-size: 13px; line-height: 1.45; }
+.fashion-feedback, .fashion-selected-items, .fashion-model-info { font-size: 12px; line-height: 1.45; }
+.fashion-item strong { font-size: 14px; line-height: 1.2; }
+.fashion-item small, .fashion-item-action { font-size: 12px; }
+.fashion-tabs button, .fashion-header .lace-btn { font-size: 14px; }
+.fashion-score-head { font-size: 13px; }
+.fashion-score-head span { font-size: 11px; }
+.fashion-score-row, .fashion-score-row b { font-size: 10px; }
+.album-card h3 { font-size: 16px; }
+.album-card p, .album-card small, .album-card strong { font-size: 11px; }
+.fashion-collection-badges span { font-size: 12px; }
+.fashion-footer p { font-size: 12px; }
+.tutorial-card p { font-size: 13px; line-height: 1.4; }
+.tutorial-card h2 { font-size: 16px; }
+.tutorial-card .tutorial-clock { font-size: 12px; }
+.management-link { font-size: 12px; }
+.staff-benefit, .staff-next { font-size: 12px; }
+.catwalk-rules { font-size: 13px; }
+@media (max-width: 350px) {
+  #introText, #storyText, .story-copy, .narrative-copy { font-size: 17px !important; }
+  .management-link { font-size: 11px; }
+  .fashion-tabs button { font-size: 13px; }
+  .fashion-score-row, .fashion-score-row b { font-size: 9px; }
+}

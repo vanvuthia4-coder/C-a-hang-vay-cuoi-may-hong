@@ -1,6 +1,6 @@
 {
-  "version": "v6.0.0",
-  "notes": "Ý tưởng 2: Thiết kế cho từng cô dâu. Yêu cầu riêng theo phong cách/địa điểm/ngân sách; phối váy-tóc-voan thật; chấm điểm minh bạch; bộ đã duyệt cố định theo đơn; album cô dâu và câu chuyện mở bằng tim. Giữ cơ chế quản lý cửa tiệm của v5.",
+  "version": "v8.0.0",
+  "notes": "Poster mở đầu và 9 khung truyện chibi theo mẫu Minh Anh. Giữ 15 cảnh văn bản Những điều được giữ lại, Times New Roman ưu tiên, gameplay và dữ liệu tiến trình v6/v7. Gói tĩnh dùng được trên GitHub Pages.",
   "balance": {
     "startCoins": 120,
     "shiftSec": 90,
@@ -67,32 +67,6 @@
       "pay": 480
     }
   ],
-  "story": [
-    {
-      "step": 1,
-      "emotion": "thinking",
-      "text": "Cuối cùng mình cũng cầm trên tay chìa khóa tiệm váy cưới cũ của bà ngoại rồi… Nhưng nơi này đúng là đã xuống cấp nhiều quá."
-    },
-    {
-      "step": 2,
-      "emotion": "surprised",
-      "text": "Ôi trời, tường bong tróc hết cả, chỉ còn đúng một phòng thay đồ dùng được và 1 chiếc váy cưới trắng 1★ đơn giản nhất trên bục gỗ cũ!"
-    },
-    {
-      "step": 3,
-      "emotion": "happy",
-      "text": "Không sao cả! Chỉ cần chiếc váy này còn sạch đẹp và mình còn thước dây trong tay, Tiệm Mây Hồng chắc chắn sẽ sống lại từ hôm nay."
-    },
-    {
-      "step": 4,
-      "emotion": "proud",
-      "text": "Mình sẽ gom góp từng đồng xu để sửa sang tiệm, mở đủ 4 bục trưng bày, tuyển 10 nhân viên và tiến tới Tuần Lễ Thời Trang Váy Cưới!"
-    },
-    {
-      "step": 5,
-      "emotion": "happy",
-      "text": "A, tiếng chuông cửa vang lên rồi kìa! Hít một hơi thật sâu nào — chính thức mở cửa Ngày 1 thôi!"
-    }
-  ],
-  "assets": {}
+  "assets": {},
+  "storySource": "story-data.js"
 }

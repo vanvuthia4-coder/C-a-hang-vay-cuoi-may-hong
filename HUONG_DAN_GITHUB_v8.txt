@@ -1,0 +1,85 @@
+TIỆM VÁY CƯỚI MÂY HỒNG — v8.0.0
+Poster mở đầu và cốt truyện chibi · 04/12/2026
+
+BẠN NHẬN ĐƯỢC
+
+Đây là bản game đầy đủ, đã tích hợp poster chibi mới, 6 tranh mở đầu,
+3 tranh chương và toàn bộ 15 cảnh văn bản của “Những điều được giữ lại”.
+Không cần cài npm hoặc biên dịch để chạy trên GitHub Pages.
+
+Màn hình đầu hiển thị poster đầy đủ. Bấm Chơi ngay để mở hồ sơ Khách;
+bấm Đăng nhập / Tạo hồ sơ để mở form tài khoản đang dùng. Hồ sơ vẫn lưu
+trên trình duyệt, không phải tài khoản đồng bộ qua GitHub.
+
+CÁCH CẬP NHẬT GITHUB PAGES
+
+1. Trong game đang chơi, mở Xếp hạng → Xuất bản lưu đầy đủ để giữ bản JSON.
+2. Tải và GIẢI NÉN Tiem_Vay_Cuoi_May_Hong_v8_GitHub.zip.
+3. Mở repository:
+   https://github.com/vanvuthia4-coder/C-a-hang-vay-cuoi-may-hong
+4. Chọn đúng nhánh đang xuất bản Pages. Tải TOÀN BỘ NỘI DUNG đã giải nén
+   vào thư mục chứa index.html hiện tại, ghi đè tệp trùng tên.
+   Có thể dùng Add file → Upload files hoặc Git/GitHub Desktop.
+5. Giữ nguyên cấu trúc assets/, assets/story/, vendor/ và vendor/fonts/.
+   Giữ cả tệp .nojekyll được cung cấp; một số trình quản lý tệp có thể ẩn nó.
+6. Commit thay đổi rồi chờ Pages triển khai hoàn tất.
+7. Mở lại game. Màn đầu phải có poster chibi và dòng “v8 · Những điều được giữ lại”.
+
+KHÔNG chỉ tải ZIP lên repository: GitHub Pages cần các tệp sau khi giải nén.
+KHÔNG chỉ thay index.html: game còn cần các tệp JS/CSS và hai bảng ảnh mới.
+index.html phải nằm ngay trong thư mục Pages đang xuất bản, không bị lồng
+trong một thư mục bọc thêm của tệp ZIP.
+
+Nếu game đang chạy trên main + /(root), giữ cấu hình đó. Nếu nguồn hiện tại
+là /docs, đưa toàn bộ nội dung vào /docs và tiếp tục xuất bản thư mục đó.
+
+Nếu chưa bật Pages: vào Settings → Pages → Build and deployment.
+Chọn Source: Deploy from a branch → nhánh chứa game (ví dụ main)
+→ /(root) nếu index.html ở gốc → Save.
+
+Địa chỉ game khi giữ nguyên repository:
+https://vanvuthia4-coder.github.io/C-a-hang-vay-cuoi-may-hong/
+
+Gói này chưa tự tải lên hoặc thay đổi website công khai của bạn.
+
+ĐỌC TRUYỆN TRONG GAME
+
+- Hồ sơ mới: đọc 6 cảnh mở đầu rồi đón Hà Vy. Có nút Đọc sau.
+- Hồ sơ cũ: bấm Đọc lời mở đầu ở ngoài tiệm, hoặc Album → Nhật ký tiệm.
+- Chương 1 “Nét bút ở trang cuối”: ít nhất 1 đơn trong album, 10 tim.
+- Chương 2 “Một chỗ ngồi trong vườn”: ít nhất 3 đơn trong album, 18 tim.
+- Chương 3 “Bức thư có mùi gió biển”: ít nhất 1 đơn bên biển, 25 tim.
+- Chương đã mở không thu tim lần nữa. Đọc truyện tạm dừng ca chơi.
+- Lời kể có cuộn và nút Trang trước/Trang tiếp. Máy tính có thể dùng
+  phím trái/phải/Esc.
+
+TIẾN TRÌNH VÀ FONT
+
+Giữ schema bản lưu 6 và các chức năng của v7. Tiến trình được giữ khi dùng
+cùng địa chỉ game, cùng trình duyệt và đúng hồ sơ. Đổi máy hoặc trình duyệt
+thì dùng Xuất bản lưu đầy đủ / Nhập bản lưu.
+
+Giao diện và lời kể ưu tiên Times New Roman. Máy thiếu font này dùng
+Liberation Serif đi kèm, hỗ trợ tiếng Việt. Không nhúng tệp Times New Roman.
+Chữ trên poster nằm sẵn trong ảnh; lời kể và nút game là văn bản thật.
+
+NẾU CHƯA THẤY BẢN MỚI
+
+Kiểm tra đúng nhánh/thư mục trong Settings → Pages, xem lần triển khai
+trong tab Actions đã xong, rồi tải lại trang. Đừng xóa dữ liệu trang nếu
+chưa xuất bản lưu. Nếu mất ảnh, kiểm tra assets/story/ đã được tải đầy đủ
+và tên tệp đúng chữ hoa/chữ thường.
+
+TÀI LIỆU TRONG GÓI
+
+README.md                       Hướng dẫn đầy đủ cho repository
+CHANGELOG.md                    Nội dung thay đổi v8
+COT_TRUYEN_MAY_HONG_v8.txt       Toàn bộ cốt truyện
+KIEM_TRA_v8.txt                  Kết quả kiểm tra và giới hạn
+assets/story/README.md          Bố cục ảnh, vị trí khung và cách thay ảnh
+manifest.json                   Danh sách tệp và SHA-256
+
+TÀI LIỆU GITHUB ĐÃ ĐỐI CHIẾU
+
+https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site
+https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site

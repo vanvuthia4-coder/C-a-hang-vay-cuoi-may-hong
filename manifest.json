@@ -1,18 +1,53 @@
 {
-  "game": "Tiệm Váy Cưới Mây Hồng",
-  "version": "6.0.0",
-  "update": "Ý tưởng 2 — Thiết kế cho từng cô dâu",
+  "game": "Tiệm Váy Cưới Mây Hồng — Những điều được giữ lại",
+  "version": "8.0.0",
   "date": "2026-12-04",
+  "save_schema": 6,
+  "target": "GitHub Pages (static)",
+  "entry": "index.html",
+  "story_text_scenes": 15,
+  "story_illustrations": 9,
+  "posters": 1,
+  "primary_font": "Times New Roman (system font)",
+  "bundled_fallback": "Liberation Serif",
+  "validation": {
+    "integration": 37,
+    "persistence": 25,
+    "fashion": 14,
+    "total": 76,
+    "device_browser_tested": false,
+    "published": false
+  },
   "files": [
     {
-      "path": "HUONG_DAN_CAP_NHAT.txt",
-      "bytes": 9144,
-      "sha256": "6499a430cd40a60fcb8cdd4a9452ad00a411a849218d1439455df38bcacdd22b"
+      "path": ".nojekyll",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
-      "path": "KIEM_TRA_v6.txt",
-      "bytes": 5241,
-      "sha256": "902d314b3f72b50c5d2be8351bb059053f6064c0665f0ed14cf3b61fb0c45b2b"
+      "path": "CHANGELOG.md",
+      "bytes": 1280,
+      "sha256": "bb42fa752907786e3ed84c440abdfa768d92408f3787302b98666468644d2916"
+    },
+    {
+      "path": "COT_TRUYEN_MAY_HONG_v8.txt",
+      "bytes": 14753,
+      "sha256": "9ea5d6f6bd19330fddb66dd9e1a60b15fc704eba3ca95e52dce70d0a656fc2e1"
+    },
+    {
+      "path": "HUONG_DAN_GITHUB_v8.txt",
+      "bytes": 4793,
+      "sha256": "0d3035224119741e71a8325a981e03179191b42046782deefd3b5d0194b159e4"
+    },
+    {
+      "path": "KIEM_TRA_v8.txt",
+      "bytes": 3677,
+      "sha256": "0f114a3751beebb3ad63e0325bf71f510297cbc47e5aaccb357de6ad6bb110e0"
+    },
+    {
+      "path": "README.md",
+      "bytes": 8715,
+      "sha256": "1fd7d0074578b4e86483a215b5d133b169f2db4b7835caf6ba4507702d1fb514"
     },
     {
       "path": "assets/image_094e0a90e1f1.png",
@@ -185,6 +220,26 @@
       "sha256": "fedf135871bf761121a3ab29e3d4efe808281ce539581462f89892edf81ea6cd"
     },
     {
+      "path": "assets/story/README.md",
+      "bytes": 1485,
+      "sha256": "87475ea5cd4ff403ff8d38e9e715c50c2f8f41acda3576f6b5f4bda21882043c"
+    },
+    {
+      "path": "assets/story/chapters-chibi-v8.png",
+      "bytes": 3234910,
+      "sha256": "472d19be433217aef4fccb2ef58f78f83d7aa0f54460682473160e9b882231bc"
+    },
+    {
+      "path": "assets/story/intro-chibi-v8.png",
+      "bytes": 3213272,
+      "sha256": "4bfa9200bb92c01dbfbc90fa72512c3c1d0cadae334470ca80d150efd39f7611"
+    },
+    {
+      "path": "assets/story/poster-v8.png",
+      "bytes": 2995714,
+      "sha256": "5b7d9edb65245f99a63cc49573cf2aae46816610adefb2e6579d19c850f078bf"
+    },
+    {
       "path": "fashion-preview.js",
       "bytes": 13621,
       "sha256": "27d8e71e2b4b0da37ca7a0b28a420736bac7c766fa35a0cdfafd0df8eb31b6d6"
@@ -201,18 +256,18 @@
     },
     {
       "path": "game-config.json",
-      "bytes": 2780,
-      "sha256": "4126f2ab82b68168da09ee38c0aaa2e890b089106626b2d4d2cb39354bdb0933"
+      "bytes": 1550,
+      "sha256": "76c4fdebba11c2a16497111e1dfa5d038ab086a8b4b5e87b81515da3e70340bc"
     },
     {
       "path": "game.js",
-      "bytes": 116730,
-      "sha256": "4f57dcadf2848913870b14034133119c5548ea5162a43dd04d50803f32f41a67"
+      "bytes": 124764,
+      "sha256": "e260bd68577ed65697da85b29b2f382754b6c28743ee6706f1780bcb5536185d"
     },
     {
       "path": "index.html",
-      "bytes": 31603,
-      "sha256": "4e948bd0db7ddc264043fe80333f4a7609ce05089801e0b979cffa22d3362689"
+      "bytes": 33104,
+      "sha256": "a55c706959bcd3ea0c0ddebe393430857d8527a4d69c1c53e245beece04b889e"
     },
     {
       "path": "management.css",
@@ -225,14 +280,54 @@
       "sha256": "51d68ab3d98ff06622a326c452220b9d392e88f121bbfdea49b87dc9bbd5eab2"
     },
     {
+      "path": "story-data.js",
+      "bytes": 19153,
+      "sha256": "1dc5967cae17e1b81d10d267767967e60920796081243adac1e850aa93231533"
+    },
+    {
+      "path": "story.css",
+      "bytes": 7372,
+      "sha256": "a4a0dc81b4a094d628a330f36730394c18c8a577828cbfce6eb6d1d8fa0f6253"
+    },
+    {
       "path": "styles.css",
       "bytes": 25262,
       "sha256": "0735c1ab80cf9df79c41f8abaf8ee20576d039cdd27c233ae9dca40e554c26c8"
     },
     {
+      "path": "typography.css",
+      "bytes": 3624,
+      "sha256": "4a2872674c4f599bdf6468f12056dd5f8fe0ac3b5dd9cddb5f1edb02de2cfce6"
+    },
+    {
       "path": "vendor/LICENSE-tailwindcss.txt",
       "bytes": 1071,
       "sha256": "60e0b68c0f35c078eef3a5d29419d0b03ff84ec1df9c3f9d6e39a519a5ae7985"
+    },
+    {
+      "path": "vendor/fonts/LICENSE-LiberationSerif.txt",
+      "bytes": 5756,
+      "sha256": "f32df582a2aab128c07b2f7e36e7b928dc5f6bd82657b905c04f91459f9e5cf9"
+    },
+    {
+      "path": "vendor/fonts/LiberationSerif-Bold.ttf",
+      "bytes": 370196,
+      "sha256": "443a4dbd694b6e4689925947b456e0532e10b19c90fa32eb39ea6c2cd9db9ebd"
+    },
+    {
+      "path": "vendor/fonts/LiberationSerif-BoldItalic.ttf",
+      "bytes": 376892,
+      "sha256": "4b2635d2ec4d992373dcae577c742a98ecfd841ffc1b8a103b5f10db163dbc7a"
+    },
+    {
+      "path": "vendor/fonts/LiberationSerif-Italic.ttf",
+      "bytes": 375760,
+      "sha256": "de18fe26337e03241952dca46398d5b66f3c5738d080bfd284f66e67b926f597"
+    },
+    {
+      "path": "vendor/fonts/LiberationSerif-Regular.ttf",
+      "bytes": 393692,
+      "sha256": "9caef765d2e891c10dd73658894f01e660fe0c1c83e0bda7d6edf561d8f623d4"
     },
     {
       "path": "vendor/fonts/OFL-baloo2.txt",
