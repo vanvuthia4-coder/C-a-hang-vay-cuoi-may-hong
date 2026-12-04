@@ -7,7 +7,7 @@
   let authMode = 'login';
   function getSaveKey() { return 'may_hong_save_' + currentUser; }
 
-  // Original game artwork, bundled locally for offline use.
+  // All game artwork stays local, including the v9 chibi character collection.
   const ITEM_ICONS = {
     d1: "assets/image_b1dd4c5959eb.png",
     h1: "assets/image_15c5f0ecc288.png",
@@ -38,9 +38,11 @@
     owner_full: "assets/image_3a193b67e224.png",
     interior_old: "assets/image_c7a9961e2e58.jpg",
     bride_exp: "assets/image_7dfb6e1caeeb.png",
-    solo_10:   "assets/image_2578eda2371b.png",
-    couples_5: "assets/image_b1b928f01636.png",
-    staff_10:  "assets/image_a28bf67d5ca6.png",
+    solo_10:   "assets/characters/customers-v9.png",
+    couples_5: "assets/characters/couples-v9.png",
+    staff_10:  "assets/characters/staff-v9.png",
+    ao_dai:    "assets/outfits/ao-dai-v9.png",
+    gown_basic: "assets/outfits/basic-gown-v9.png",
     dress_tl:  "assets/image_fedf135871bf.png",
     dress_cc:  "assets/image_0ad8b30fd662.png",
     dress_bb:  "assets/image_e45f1b692cfa.png",
@@ -48,14 +50,17 @@
   };
 
   const IMGS = {};
+  let characterPreviewsReady = false;
   Object.keys(ASSET_URLS).forEach(k => {
     const im = new Image();
+    im.addEventListener('load', refreshCharacterPreviews);
     im.src = ASSET_URLS[k];
     IMGS[k] = im;
   });
   const ICON_IMGS = {};
   Object.keys(ITEM_ICONS).forEach(k => {
     const im = new Image();
+    im.addEventListener('load', refreshCharacterPreviews);
     im.src = ITEM_ICONS[k];
     ICON_IMGS[k] = im;
   });
@@ -75,18 +80,21 @@
   // Modular Wardrobe Items (5 Tabs)
   const WARDROBE = {
     hair: [
-      { id: 'h0', name: 'Tóc xõa cơ bản', style: 'simple', cost: 0 },
-      { id: 'h1', name: 'Tóc búi thấp hoa ngọc', style: 'tl', cost: 40 },
-      { id: 'h2', name: 'Tóc xoăn nâu hồng cài nơ', style: 'cc', cost: 65 },
-      { id: 'h3', name: 'Tóc tết sóng vàng vỏ sò', style: 'bb', cost: 70 },
-      { id: 'h4', name: 'Tóc búi tết cài lá vàng 5★', style: 'hg', cost: 130 }
+      { id: 'h0', name: 'Không thêm phụ kiện tóc', style: 'simple', cost: 0 },
+      { id: 'h1', name: 'Kẹp hoa ngọc', style: 'tl', cost: 40 },
+      { id: 'h2', name: 'Nơ hồng Mây Hồng', style: 'cc', cost: 65 },
+      { id: 'h3', name: 'Kẹp vỏ sò biển', style: 'bb', cost: 70 },
+      { id: 'h4', name: 'Lược cài lá vàng 5★', style: 'hg', cost: 130 }
     ],
     dress: [
       { id: 'd0', name: 'Váy trắng 1★ đơn giản', style: 'simple', cost: 0 },
       { id: 'd1', name: 'Váy Bliss Hoa Nổi', style: 'tl', cost: 90 },
       { id: 'd2', name: 'Váy Công Chúa Mây Hồng', style: 'cc', cost: 160 },
       { id: 'd3', name: 'Váy Voan Gió Biển', style: 'bb', cost: 180 },
-      { id: 'd4', name: 'Váy Nữ Hoàng Ánh Kim 5★', style: 'hg', cost: 360 }
+      { id: 'd4', name: 'Váy Nữ Hoàng Ánh Kim 5★', style: 'hg', cost: 360 },
+      { id: 'd5', name: 'Áo dài cưới Sen Đỏ', style: 'hg', cost: 260 },
+      { id: 'd6', name: 'Áo dài cưới Ngọc Trắng', style: 'tl', cost: 130 },
+      { id: 'd7', name: 'Áo dài cưới Hồng Hoa', style: 'cc', cost: 180 }
     ],
     top: [
       { id: 't0', name: 'Áo hai dây trắng trơn', style: 'simple', cost: 0 },
@@ -178,6 +186,8 @@
     bridalAlbum: [],
     unlockedStories: [],
     fashionHelpSeen: false,
+    // Across days and reloads, the first of each four visits asks for a fitting.
+    consultationCycle: 0,
 
     // Shift runtime
     running: false,
@@ -642,10 +652,36 @@
       basePay:window.MayHongFashion.quote(normalized)};
   }
 
-  function drawLayeredModel(ctx, cx, bottomY, totalH, modelId, outfit) {
+  function customerIdentity(c) {
+    const kind = c && c.isCouple ? 'couple' : 'solo';
+    const max = kind === 'couple' ? 4 : 9;
+    const index = Number.isInteger(c && c.spriteIdx) ? Math.min(max, Math.max(0,c.spriteIdx)) : 0;
+    return {kind,index};
+  }
+  function albumIdentity(entry) {
+    const kind = entry.isCouple ? 'couple' : 'solo';
+    if (entry.identity && entry.identity.kind === kind && Number.isInteger(entry.identity.index)) {
+      return {kind,index:Math.min(kind==='couple'?4:9,Math.max(0,entry.identity.index))};
+    }
+    const names = kind === 'couple' ? COUPLE_NAMES : SOLO_NAMES;
+    return {kind,index:Math.max(0,names.indexOf(entry.customerName))};
+  }
+  function drawLayeredModel(ctx, cx, bottomY, totalH, modelId, outfit, identity) {
     return window.MayHongPreview.draw(ctx, {x:cx-totalH/3,y:bottomY-totalH,
-      width:totalH*2/3,height:totalH,outfit,icons:ICON_IMGS,modelId,
+      width:totalH*2/3,height:totalH,outfit,icons:ICON_IMGS,images:IMGS,modelId,identity,
       level:state.hiredStaff[modelId] || 1,showPodium:false});
+  }
+  function refreshCharacterPreviews() {
+    if (!characterPreviewsReady || !window.MayHongPreview) return;
+    if (isPanelOpen('modalDressUp')) renderDressUp();
+    if (isPanelOpen('modalBrideOrder')) {
+      const c = state.customers.find(person => person.id === brideOrderId);
+      if (c) {
+        const best = bestDisplayedLook(c);
+        drawFashionPreview('brideOrderCanvas',best.outfit,best.modelId,230,customerIdentity(c));
+      }
+    }
+    if (isPanelOpen('modalAlbum')) renderAlbum();
   }
 
   // Exact Aspect-Ratio Sprite Helpers (NEVER stretches or distorts chibi proportions!)
@@ -1154,7 +1190,7 @@
   }
 
   function consultCustomer(c, manual) {
-    if (!c || c.phase !== 'waitConsult' || c.paid || c.lost) return false;
+    if (!c || c.phase !== 'waitConsult' || c.needsConsultation === false || c.paid || c.lost) return false;
     prepareCustomerLook(c);
     c.consulted = true;
     c.emotionIdx = 0;
@@ -1255,10 +1291,15 @@
     for (let i = 0; i < state.unlockedPodiums; i++) if (state.podiumModels[i]) activePodiums.push(i);
     const targetPodium = activePodiums.length ? activePodiums[Math.floor(Math.random() * activePodiums.length)] : 0;
     const maxPatience = getCustomerPatience();
+    const cycle = Number.isInteger(state.consultationCycle) ? state.consultationCycle : 0;
+    const needsConsultation = state.tutorialActive || cycle === 0;
+    // Advance only after the capacity/quota checks above accepted this arrival.
+    state.consultationCycle = state.tutorialActive ? 1 : (cycle + 1) % 4;
     state.spawnedToday++;
     sfxBell();
     state.customers.push({
       id: state.nextCustId++, isCouple: isCouple, spriteIdx: spriteIdx,
+      needsConsultation: needsConsultation,
       name: isCouple ? COUPLE_NAMES[spriteIdx] : SOLO_NAMES[spriteIdx],
       pref: isCouple ? COUPLE_PREFS[spriteIdx] : SOLO_PREFS[spriteIdx],
       x: 0.14, y: 0.24, targetPodium: targetPodium, targetBooth: -1,
@@ -1270,6 +1311,7 @@
       fashionFeedback:'',lookApproved:false,albumRecorded:false
     });
     ensureCustomerRequest(state.customers[state.customers.length-1]);
+    saveGame();
     return true;
   }
 
@@ -1359,16 +1401,23 @@
           const ev = evaluateOutfit(getModelOutfit(modelId || 'st4'));
           c.triedStyle = ev.styleId;
           c.emotionIdx = c.pref === ev.styleId ? 0 : 1;
-          c.comment = c.pref === ev.styleId ? 'Chiếc váy này đúng gu mình rồi!' : 'Mình muốn được tư vấn một chút!';
+          c.comment = c.needsConsultation === false ? 'Mình xem các bộ đang trưng bày nhé!'
+            : c.pref === ev.styleId ? 'Chiếc váy này đúng gu mình rồi!' : 'Mình muốn được tư vấn một chút!';
           c.phase = 'admire'; c.timer = 1.3;
         }
       } else if (c.phase === 'admire') {
         c.timer -= dt;
         if (c.timer <= 0) {
-          c.phase = 'waitConsult'; c.timer = 0;
-          c.queueOrder = nextServiceQueueOrder();
-          c.consultWorker = null;
+          if (c.needsConsultation === false) beginQuickPurchase(c);
+          else {
+            c.phase = 'waitConsult'; c.timer = 0;
+            c.queueOrder = nextServiceQueueOrder();
+            c.consultWorker = null;
+          }
         }
+      } else if (c.phase === 'waitConsult' && c.needsConsultation === false) {
+        // Recover a quick visitor without ever opening a fitting request.
+        beginQuickPurchase(c);
       } else if (c.phase === 'waitBooth') {
         const position = Math.max(0, waitingRooms.indexOf(c));
         moveTo(0.58 + (position % 3) * 0.13, 0.40 + Math.floor(position / 3) * 0.12);
@@ -1661,11 +1710,16 @@
       sCtx.fillStyle = 'rgba(74,44,42,0.16)';
       sCtx.fill();
 
-      if (c.isCouple) {
-        drawCoupleSprite(sCtx, IMGS.couples_5, c.spriteIdx, cx, cy + 4 + bob, 72);
-      } else {
-        drawGridSprite(sCtx, IMGS.solo_10, 5, 2, c.spriteIdx, cx, cy + 4 + bob, 74, 0, false);
-      }
+      const wearingChoice = c.assignedOutfit &&
+        (['react','toCashier','waitPay'].includes(c.phase) || (c.phase==='exit' && c.paid));
+      const visitorHeight = c.isCouple ? 72 : 74;
+      const visitorWidth = c.isCouple ? 100 : 68;
+      window.MayHongPreview.drawCustomer(sCtx, {
+        x:cx-visitorWidth/2,y:cy+4+bob-visitorHeight,width:visitorWidth,height:visitorHeight,
+        identity:customerIdentity(c),outfit:wearingChoice ? c.assignedOutfit : null,
+        modelId:c.assignedModelId || 'st4',images:IMGS,icons:ICON_IMGS,
+        level:state.hiredStaff[c.assignedModelId] || 1
+      });
 
       // Speech bubble: actionable tap prompt when waiting to be greeted or checked out!
       const prefSt = STYLES[c.pref] || STYLES.tl;
@@ -1696,8 +1750,11 @@
       rrect(sCtx, bx, cy - 94 + bob, bw, 24, 11);
       sCtx.fillStyle = badgeBg; sCtx.fill();
       sCtx.strokeStyle = badgeBorder; sCtx.lineWidth = 1.6; sCtx.stroke();
-      if (showExpr && IMGS.bride_exp && IMGS.bride_exp.complete) {
-        drawGridSprite(sCtx, IMGS.bride_exp, 2, 2, c.emotionIdx || 0, bx + 13, cy - 71 + bob, 22, 0, false);
+      if (showExpr) {
+        // A mood symbol never replaces the customer's own portrait.
+        sCtx.font = '700 14px "Times New Roman", "Liberation Serif", serif';
+        sCtx.fillStyle = badgeColor; sCtx.textAlign = 'center';
+        sCtx.fillText(c.emotionIdx === 1 ? '…' : c.pleased ? '♡' : '✓',bx+14,cy-78+bob);
       }
       sCtx.font = '700 9px "Times New Roman", "Liberation Serif", serif';
       sCtx.fillStyle = badgeColor; sCtx.textAlign = 'center';
@@ -1916,8 +1973,31 @@
     const best = bestDisplayedLook(c);
     return lockCustomerLook(c, best.outfit, best.modelId, false);
   }
+  function beginQuickPurchase(c) {
+    if (!c || c.needsConsultation !== false || c.paid || c.lost ||
+        !['admire','waitConsult'].includes(c.phase)) return false;
+    const best = bestDisplayedLook(c);
+    const result = lockCustomerLook(c, best.outfit, best.modelId, true);
+    if (!result) {
+      loseCustomer(c, 'Chưa có bộ trưng bày hợp gu và ngân sách');
+      saveGame();
+      return false;
+    }
+    c.consulted = false;
+    c.targetBooth = -1;
+    c.consultWorker = null;
+    c.cashierWorker = null;
+    c.timer = 0;
+    c.pleased = true;
+    c.emotionIdx = 3;
+    c.phase = 'toCashier';
+    c.comment = 'Mình chọn bộ này, ra quầy thanh toán nhé!';
+    state.floats.push({x:c.x,y:c.y-0.08,text:'Đã chọn · Ra quầy',life:1.3});
+    saveGame();
+    return true;
+  }
   function dispatchConsult(c) {
-    if (!c || c.phase !== 'waitConsult' || c.paid || c.lost) return false;
+    if (!c || c.phase !== 'waitConsult' || c.needsConsultation === false || c.paid || c.lost) return false;
     state.owner.tx = c.x;
     state.owner.ty = c.y;
     state.owner.task = 'consult';
@@ -1963,25 +2043,33 @@
     feedback.textContent = result.feedback;
     box.appendChild(feedback);
   }
-  function drawFashionPreview(canvasId, outfit, modelId, height) {
+  function drawFashionPreview(canvasId, outfit, modelId, height, identity) {
     const can = typeof canvasId === 'string' ? document.getElementById(canvasId) : canvasId;
     if (!can) return;
     can.width = 220;
     can.height = height || 280;
     const ctx = can.getContext('2d');
     ctx.clearRect(0,0,can.width,can.height);
-    drawLayeredModel(ctx,110,can.height - 9,can.height - 20,modelId,outfit);
+    const shownIdentity = identity || {kind:'staff',index:Number(String(modelId || 'st4').replace('st',''))};
+    can.dataset.identity = shownIdentity.kind + ':' + shownIdentity.index;
+    can.dataset.dress = outfit.dress;
+    can.setAttribute('role','img');
+    const options = {x:4,y:8,width:212,height:can.height-18,
+      outfit,modelId,identity:shownIdentity,images:IMGS,icons:ICON_IMGS,
+      level:state.hiredStaff[modelId] || 1,showPodium:false};
+    if (shownIdentity.kind === 'couple') window.MayHongPreview.drawCustomer(ctx,options);
+    else window.MayHongPreview.draw(ctx,options);
   }
   function openBrideOrder(c) {
     if (typeof c === 'number') c = state.customers.find(x => x.id === c);
-    if (!c || c.phase !== 'waitConsult' || c.paid || c.lost) return false;
+    if (!c || c.phase !== 'waitConsult' || c.needsConsultation === false || c.paid || c.lost) return false;
     brideOrderId = c.id;
     const best = bestDisplayedLook(c);
     setText('brideOrderTitle', 'Hẹn với ' + c.name);
     document.getElementById('brideOrderBrief').innerHTML = requestMarkup(c);
-    setText('brideOrderLookName', 'Bộ đang trưng bày của ' + fashionModelName(best.modelId));
+    setText('brideOrderLookName', 'Khách thử bộ từ bục ' + fashionModelName(best.modelId));
     setText('brideOrderPrice', 'Báo giá bộ này: ' + best.result.quote + ' Xu');
-    drawFashionPreview('brideOrderCanvas',best.outfit,best.modelId,230);
+    drawFashionPreview('brideOrderCanvas',best.outfit,best.modelId,230,customerIdentity(c));
     renderScore('brideOrderScore',best.result,true);
     document.getElementById('btnApproveBrideLook').disabled = !best.result.accepted;
     document.getElementById('brideOrderHint').classList.toggle('hidden', state.fashionHelpSeen);
@@ -2004,6 +2092,7 @@
   }
   function openDressUpModal(customerId) {
     const c = typeof customerId === 'number' ? state.customers.find(x => x.id === customerId && x.phase === 'waitConsult') : null;
+    if (typeof customerId === 'number' && (!c || c.needsConsultation === false)) return false;
     brideOrderId = c ? c.id : null;
     if (c) {
       const best = bestDisplayedLook(c);
@@ -2061,7 +2150,10 @@
     const brief = document.getElementById('dressUpBrief');
     brief.classList.toggle('hidden',!c);
     if (c) brief.innerHTML = requestMarkup(c);
-    setText('dressUpModelInfo',modelName + ' · ' + STAFF_DEFS.find(s => s.id === state.duModelId).desc);
+    setText('dressUpModelInfo',c ? 'Giữ khuôn mặt và tóc gốc của khách · Bục tham khảo: ' + modelName
+      : modelName + ' · ' + STAFF_DEFS.find(s => s.id === state.duModelId).desc);
+    setText('dressUpPickerLabel',c ? 'Bục tham khảo' : 'Người mẫu');
+    document.getElementById('modelRenameControls').classList.toggle('hidden',!!c);
     document.getElementById('inputRenameModel').value = modelName;
     setText('previewStyleBadge',ev.style.name);
     setText('previewSummary',FASHION.quote(fashionDraft) + ' Xu / bộ');
@@ -2070,7 +2162,7 @@
     setText('btnAssignPodium',c ? 'Duyệt bộ & mời thử' : 'Lưu lên bục');
     document.getElementById('btnAssignPodium').disabled = !!c && !result.accepted;
     setText('dressUpActionHint',c ? 'Đạt ít nhất 65 điểm và đúng ngân sách để duyệt bộ.' : 'Chọn từng món, rồi lưu. Giá mở khóa chỉ trả một lần.');
-    drawFashionPreview('dressPreviewCanvas',fashionDraft,state.duModelId,280);
+    drawFashionPreview('dressPreviewCanvas',fashionDraft,state.duModelId,280,c ? customerIdentity(c) : null);
     renderScore('dressUpScore',result,!!c);
     document.querySelectorAll('[data-du-tab]').forEach(t => {
       const active = t.getAttribute('data-du-tab') === state.duTab;
@@ -2088,9 +2180,17 @@
       button.setAttribute('aria-pressed',String(selected));
       button.dataset.itemId = item.id;
       button.setAttribute('aria-label',item.name + ' · ' + (owned ? 'Đã sở hữu' : 'Mở khóa ' + item.cost + ' Xu'));
-      const pic = document.createElement(ITEM_ICONS[item.id] ? 'img' : 'span');
-      if (ITEM_ICONS[item.id]) { pic.src = ITEM_ICONS[item.id]; pic.alt = ''; }
-      else { pic.className = 'fashion-starter-icon'; pic.textContent = ({dress:'👗',hair:'👩',veil:'🤍'})[state.duTab]; }
+      const isDress = state.duTab === 'dress';
+      const pic = document.createElement(isDress ? 'canvas' : state.duTab==='hair' ? 'span' : ITEM_ICONS[item.id] ? 'img' : 'span');
+      if (isDress) {
+        pic.width=180; pic.height=180; pic.className='fashion-garment-thumb';
+        pic.setAttribute('aria-hidden','true');
+        window.MayHongPreview.drawGarmentThumbnail(pic.getContext('2d'),{width:180,height:180,dressId:item.id,images:IMGS});
+      } else if (state.duTab==='hair') {
+        pic.className='fashion-starter-icon fashion-hair-ornament';
+        pic.textContent=({h0:'—',h1:'🌼',h2:'🎀',h3:'🐚',h4:'🍃'})[item.id];
+      } else if (ITEM_ICONS[item.id]) { pic.src = ITEM_ICONS[item.id]; pic.alt = ''; }
+      else { pic.className = 'fashion-starter-icon'; pic.textContent = '🤍'; }
       const name = document.createElement('strong'); name.textContent = item.name;
       const style = document.createElement('small'); style.textContent = STYLES[item.style].name;
       const action = document.createElement('span'); action.className = 'fashion-item-action';
@@ -2115,7 +2215,7 @@
         const index = state.podiumModels.findIndex((m,i)=>i<state.unlockedPodiums && !m);
         state.podiumModels[index >= 0 ? index : 0] = state.duModelId;
       }
-      showToast('Đã lưu váy, tóc và voan lên bục.');
+      showToast('Đã lưu váy, phụ kiện tóc và voan lên bục.');
     }
     fashionDraft = null;
     brideOrderId = null;
@@ -2138,6 +2238,7 @@
     if (state.bridalAlbum.some(entry => entry.id === id)) return false;
     const result = prepareCustomerLook(c);
     state.bridalAlbum.push({id,day:state.day,customerName:c.name,isCouple:!!c.isCouple,
+      identity:customerIdentity(c),needsConsultation:c.needsConsultation !== false,
       request:JSON.parse(JSON.stringify(c.request)),outfit:copyFashionOutfit(c.assignedOutfit),
       modelId:c.assignedModelId,score:c.fashionScore,stars:result.stars,quote:c.quotePrice,
       earnedHearts:hearts,collectionKey:result.styleId,createdAt:new Date().toISOString()});
@@ -2190,7 +2291,7 @@
     grid.innerHTML = '';
     if (!state.bridalAlbum.length) {
       const empty = document.createElement('p'); empty.className = 'fashion-empty';
-      empty.textContent = 'Kỷ niệm đầu tiên đang chờ bạn. Tư vấn, duyệt bộ váy rồi thu tiền để lưu cô dâu vào album.';
+      empty.textContent = 'Kỷ niệm đầu tiên đang chờ bạn. Hoàn thành thanh toán cho khách mua nhanh hoặc khách thử váy để lưu vào album.';
       grid.appendChild(empty);
     }
     state.bridalAlbum.slice(-albumLimit).reverse().forEach(entry => {
@@ -2202,7 +2303,7 @@
       const price = document.createElement('small'); price.textContent = entry.quote + ' Xu/bộ · +' + entry.earnedHearts + ' tim';
       card.append(canvas,name,caption,score,price);
       grid.appendChild(card);
-      drawFashionPreview(canvas,entry.outfit,entry.modelId,255);
+      drawFashionPreview(canvas,entry.outfit,entry.modelId,255,albumIdentity(entry));
     });
     document.getElementById('btnMoreAlbum').classList.toggle('hidden',state.bridalAlbum.length <= albumLimit);
     renderStoryShelf(document.getElementById('albumStories'));
@@ -2664,7 +2765,7 @@
   async function applyExternalConfig() {
     if (location.protocol === 'file:') return;
     try {
-      const res = await fetch('./game-config.json?v=8', { cache: 'no-store' });
+      const res = await fetch('./game-config.json?v=9', { cache: 'no-store' });
       if (!res.ok) return;
       const cfg = await res.json();
       if (cfg.balance) {
@@ -2703,5 +2804,6 @@
   bindManagementButtons();
   // The bottom-of-body script is ready before large illustrations finish loading.
   // A later native load event must not reopen the login screen during play.
+  characterPreviewsReady = true;
   window.onload();
 })();

@@ -1,0 +1,65 @@
+KIỂM TRA TIỆM VÁY CƯỚI MÂY HỒNG — v9.0.0
+Ngày đóng gói: 04/12/2026
+
+KẾT QUẢ LOGIC: 89/89 KIỂM TRA ĐẠT
+
+- 44/44 kiểm tra tích hợp: handler thật và trạng thái game trong jsdom.
+- 30/30 kiểm tra lưu, nhập, chuyển đổi tiến trình.
+- 15/15 kiểm tra danh mục và chấm điểm trang phục.
+- 34/34 kiểm tra kết xuất nhân vật bằng Canvas và vùng khuôn mặt.
+- 4/4 kiểm tra bản ba tệp và loader.
+- Runtime đóng gói khớp SHA-256 của runtime đã kiểm tra.
+
+LUỒNG KHÁCH
+
+- Một trong mỗi bốn lượt khách mới cần tư vấn; đã kiểm tra 40 lượt
+  liên tiếp qua nhiều ngày và lần lưu/tải lại.
+- Lượt không thể tạo khách không tiêu thụ vị trí chu kỳ.
+- Khách tự chọn đạt yêu cầu đi thẳng tới quầy, không mở tư vấn/phòng thử.
+- Khách tự chọn không có bộ phù hợp rời đi, không bị ép tư vấn.
+- Nhóm bốn khách được nhân viên phục vụ với một lượt dùng phòng thử.
+- Tiền và album chỉ ghi khi thanh toán; các kiểm tra chống xử lý lặp đạt.
+- Khách đang tư vấn từ bản lưu v8/schema6 thật hoàn tất luồng cũ.
+
+DANH TÍNH VÀ ẢNH GHÉP
+
+- Đổi qua d0–d7, phụ kiện, voan và bục tham khảo giữ danh tính khách.
+- Xem trong tiệm, màn phối đồ và album dùng cùng danh tính đã chốt.
+- Người đi cùng trong năm cặp đôi được giữ nguyên khi cô dâu thay đồ.
+- Kiểm tra pixel dùng mô-đun Canvas thực cùng năm ảnh PNG nguồn.
+- So sánh vùng trong khuôn mặt với ảnh gốc và với các lần thay trang phục;
+  chỉ lấy pixel đủ đục, loại biên trong suốt để tránh sai lệch pha màu.
+- Đã xem bảng ảnh kết xuất để rà vùng ghép tóc, mặt và trang phục.
+- PNG nguồn của khách, nhân viên, áo dài, váy cơ bản và truyện giữ nguyên
+  từng byte so với ảnh đã tạo.
+
+LƯU VÀ NỘI DUNG
+
+- Schema 7 tiếp nhận schema 4/5/6; lưu chu kỳ tư vấn và danh tính album.
+- Ba áo dài có thể mua/mở khóa và giữ qua lưu/tải.
+- Giá và chấm điểm vật phẩm cũ không thay đổi; ô tóc dùng phụ kiện tóc
+  để giữ tóc gốc của khách.
+- Poster, 15 cảnh truyện, mở chương và các luồng hồ sơ tiếp tục qua kiểm tra.
+- Font ưu tiên Times New Roman hệ thống; Liberation Serif đi kèm có giấy phép.
+
+BẢN BA TỆP VÀ ĐÓNG GÓI
+
+- Ba runtime: index.html, may-hong-v9-1.js, may-hong-v9-2.js.
+- Mỗi tệp nhỏ hơn 25 MiB; không cần thư mục assets/vendor khi chạy bản này.
+- Ảnh và font nhúng giữ nguyên byte; nội dung HTML ghép lại khớp mã SHA.
+- Loader được kiểm bằng jsdom và tài nguyên nội bộ, không qua máy chủ.
+- Thiếu tệp hoặc trộn build được kiểm tra bằng các tình huống loader.
+- Bản mã nguồn có index.html ở gốc ZIP, thư mục assets/vendor và .nojekyll.
+- ZIP kiểm tra CRC, không trùng tên hay đường dẫn thoát thư mục.
+- Từng tệp đóng gói được đối chiếu kích thước và SHA-256 với manifest.
+- Không đóng gói node_modules, dữ liệu hồ sơ người chơi hoặc thông tin đăng nhập.
+
+GIỚI HẠN XÁC MINH
+
+Kiểm thử tích hợp dùng jsdom; âm thanh, đồng hồ khung hình và mạng được mô
+phỏng. Kết xuất nhân vật dùng @napi-rs/canvas với mô-đun game thực. Những
+kiểm tra này không phải chụp hoặc thao tác trong trình duyệt thật.
+
+Chưa xác minh thao tác/bố cục trên điện thoại hay trình duyệt thật. Môi
+trường đóng gói không cho phép mở bản xem trước local. Gói chưa được đẩy
+lên repository và chưa xác minh triển khai công khai của v9.

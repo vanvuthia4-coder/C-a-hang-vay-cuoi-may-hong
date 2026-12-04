@@ -1,20 +1,41 @@
 {
-  "game": "Tiệm Váy Cưới Mây Hồng — Những điều được giữ lại",
-  "version": "8.0.0",
+  "game": "Tiệm Váy Cưới Mây Hồng — Khách chibi và áo dài cưới",
+  "version": "9.0.0",
   "date": "2026-12-04",
-  "save_schema": 6,
+  "save_schema": 7,
   "target": "GitHub Pages (static)",
   "entry": "index.html",
+  "format": "editable-source-folders",
+  "consultation_rate": "one of every four new visits; one couple counts as one visit",
   "story_text_scenes": 15,
   "story_illustrations": 9,
   "posters": 1,
   "primary_font": "Times New Roman (system font)",
   "bundled_fallback": "Liberation Serif",
   "validation": {
-    "integration": 37,
-    "persistence": 25,
-    "fashion": 14,
-    "total": 76,
+    "integration": 44,
+    "persistence": 30,
+    "fashion": 15,
+    "logic_total": 89,
+    "native_canvas_checks": 34,
+    "native_canvas_statistics": {
+      "identities": 25,
+      "singleRenders": 525,
+      "pairRenders": 40,
+      "comparedFacePixels": 1088620,
+      "comparedSwapPixels": 1030211,
+      "minimumFacePixels": 1476,
+      "minimumFacialZonePixels": {
+        "leftEye": 257,
+        "rightEye": 269,
+        "nose": 75,
+        "mouth": 175
+      },
+      "maxSourceChannelDelta": 1,
+      "maxCompositeChannelDelta": 1,
+      "maxSwapChannelDelta": 0
+    },
+    "flat_loader_checks": 4,
     "device_browser_tested": false,
     "published": false
   },
@@ -26,28 +47,48 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 1280,
-      "sha256": "bb42fa752907786e3ed84c440abdfa768d92408f3787302b98666468644d2916"
+      "bytes": 2520,
+      "sha256": "61aa4c51990a4cf48779c11f22c0bf9ae4f7002d9c3c776d131aa42050bea20d"
     },
     {
-      "path": "COT_TRUYEN_MAY_HONG_v8.txt",
-      "bytes": 14753,
-      "sha256": "9ea5d6f6bd19330fddb66dd9e1a60b15fc704eba3ca95e52dce70d0a656fc2e1"
+      "path": "COT_TRUYEN_MAY_HONG_v9.txt",
+      "bytes": 14798,
+      "sha256": "19c816b41e6a26900aea79ae0826806c4bdb47389be28e55eb360cc6b44c710b"
     },
     {
-      "path": "HUONG_DAN_GITHUB_v8.txt",
-      "bytes": 4793,
-      "sha256": "0d3035224119741e71a8325a981e03179191b42046782deefd3b5d0194b159e4"
+      "path": "HUONG_DAN_GITHUB_v9.txt",
+      "bytes": 5786,
+      "sha256": "b2371872f46836117e1ed093235823cf22b8e6c81f592adabac4f207d4f2adde"
     },
     {
-      "path": "KIEM_TRA_v8.txt",
-      "bytes": 3677,
-      "sha256": "0f114a3751beebb3ad63e0325bf71f510297cbc47e5aaccb357de6ad6bb110e0"
+      "path": "KIEM_TRA_v9.txt",
+      "bytes": 3895,
+      "sha256": "4879ded3cb1c4087347a04bbf168d21b11ec6c6072a2973dd775f60da87cd4ff"
     },
     {
       "path": "README.md",
-      "bytes": 8715,
-      "sha256": "1fd7d0074578b4e86483a215b5d133b169f2db4b7835caf6ba4507702d1fb514"
+      "bytes": 9951,
+      "sha256": "928d8797f1268ff113807f860f6b0661448bce402e0fcc87bd9cd19875e99e0e"
+    },
+    {
+      "path": "assets/characters/README.md",
+      "bytes": 592,
+      "sha256": "f2bec06e28607adc3a9df39bf69a1bb443953024d5f0dd38eb3b1fda6363196f"
+    },
+    {
+      "path": "assets/characters/couples-v9.png",
+      "bytes": 1555788,
+      "sha256": "743909ed833c86bd06754878bfa33ee1dfcb70c9c5681fc245fb6c8629e6c6bd"
+    },
+    {
+      "path": "assets/characters/customers-v9.png",
+      "bytes": 1673207,
+      "sha256": "b282d5850d7b5d4da861b84b683464044a1dbcc0c693e635916be2cbc9962cfd"
+    },
+    {
+      "path": "assets/characters/staff-v9.png",
+      "bytes": 1870243,
+      "sha256": "097a63a0418d177fac4205985d2d72d00ec0cfbc4588e5ce046b9b6652458f5a"
     },
     {
       "path": "assets/image_094e0a90e1f1.png",
@@ -220,6 +261,21 @@
       "sha256": "fedf135871bf761121a3ab29e3d4efe808281ce539581462f89892edf81ea6cd"
     },
     {
+      "path": "assets/outfits/README.md",
+      "bytes": 600,
+      "sha256": "ca122041bfe17234e17f5107bc4865603c06939167b27a0b944a2b861de61370"
+    },
+    {
+      "path": "assets/outfits/ao-dai-v9.png",
+      "bytes": 2266464,
+      "sha256": "26c151391ea234d26d75f61c9dd8cac99542f4cca3b09acf6d46c5a628162732"
+    },
+    {
+      "path": "assets/outfits/basic-gown-v9.png",
+      "bytes": 1668699,
+      "sha256": "a6c3c39a046e11e232b2c37c699931cb215d2e45e774d9631d8fd46387a53717"
+    },
+    {
       "path": "assets/story/README.md",
       "bytes": 1485,
       "sha256": "87475ea5cd4ff403ff8d38e9e715c50c2f8f41acda3576f6b5f4bda21882043c"
@@ -240,34 +296,39 @@
       "sha256": "5b7d9edb65245f99a63cc49573cf2aae46816610adefb2e6579d19c850f078bf"
     },
     {
+      "path": "character-art.js",
+      "bytes": 17712,
+      "sha256": "fabfbf4b0f1053c11eb29930f6c4006eeec7acf90fb24bc5e70ec397f57b7239"
+    },
+    {
       "path": "fashion-preview.js",
-      "bytes": 13621,
-      "sha256": "27d8e71e2b4b0da37ca7a0b28a420736bac7c766fa35a0cdfafd0df8eb31b6d6"
+      "bytes": 10784,
+      "sha256": "403dc0b2c897f7b2792814b5a4a833cf56dc6f3c46449ae3574d4b6ea28fb179"
     },
     {
       "path": "fashion.css",
-      "bytes": 10281,
-      "sha256": "d097d7da45b85d5d64f75094012fa889c57429fe741e5054df4b41db6f5e4b2d"
+      "bytes": 10440,
+      "sha256": "244bd11343a7c955e664704c58eaa81c5bc130bcc2c7b0a85f297e076ac749ce"
     },
     {
       "path": "fashion.js",
-      "bytes": 15132,
-      "sha256": "04813a0299e6c683ae783e146800a4afcaf81a51214eb808995110f958890954"
+      "bytes": 15517,
+      "sha256": "f5ccfa3fd2b3ae07b46c29161486be82582971b547eb8383177882da4c047b2f"
     },
     {
       "path": "game-config.json",
-      "bytes": 1550,
-      "sha256": "76c4fdebba11c2a16497111e1dfa5d038ab086a8b4b5e87b81515da3e70340bc"
+      "bytes": 2110,
+      "sha256": "326a670e84b3b787e19e8e04494dd6322779fcfa8335dd5980e0136bbb84e9b1"
     },
     {
       "path": "game.js",
-      "bytes": 124764,
-      "sha256": "e260bd68577ed65697da85b29b2f382754b6c28743ee6706f1780bcb5536185d"
+      "bytes": 130405,
+      "sha256": "982c7cf2c236d771bf7fa8fbff2e72511634742e6950b1b3a08d99841b8b1f26"
     },
     {
       "path": "index.html",
-      "bytes": 33104,
-      "sha256": "a55c706959bcd3ea0c0ddebe393430857d8527a4d69c1c53e245beece04b889e"
+      "bytes": 33377,
+      "sha256": "45954252df0d1a72aff3ed28dbe59f55acaf2dbb111ea25d2f21c258699133bf"
     },
     {
       "path": "management.css",
@@ -276,13 +337,13 @@
     },
     {
       "path": "progress.js",
-      "bytes": 24855,
-      "sha256": "51d68ab3d98ff06622a326c452220b9d392e88f121bbfdea49b87dc9bbd5eab2"
+      "bytes": 26789,
+      "sha256": "b617e56b48977cc15fa8b15593c651029bd336f9e9b914377b19b26345e4beac"
     },
     {
       "path": "story-data.js",
       "bytes": 19153,
-      "sha256": "1dc5967cae17e1b81d10d267767967e60920796081243adac1e850aa93231533"
+      "sha256": "71909ff1d6a0323c42d8fffa101be3d0a925a179ff4c92783c5a2eeff18c580c"
     },
     {
       "path": "story.css",

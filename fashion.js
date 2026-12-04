@@ -1,4 +1,4 @@
-/* Mây Hồng v6 — deterministic outfit briefs and transparent fashion scoring.
+/* Mây Hồng v9 — deterministic outfit briefs, Vietnamese áo dài and transparent scoring.
  * This module has no DOM, clock, random source, save writes, or game-state side effects.
  * Wardrobe cost unlocks an item once. quote is the customer's price for ONE outfit.
  */
@@ -53,14 +53,17 @@
       item('d1', 'Váy Bliss Hoa Nổi', 'tl', 90, 145, { garden: 0.95, beach: 0.75, hall: 1, palace: 0.9 }),
       item('d2', 'Váy Công Chúa Mây Hồng', 'cc', 160, 230, { garden: 0.85, beach: 0.25, hall: 1, palace: 0.9 }),
       item('d3', 'Váy Voan Gió Biển', 'bb', 180, 250, { garden: 0.95, beach: 1, hall: 0.7, palace: 0.25 }),
-      item('d4', 'Váy Nữ Hoàng Ánh Kim 5★', 'hg', 360, 480, { garden: 0.5, beach: 0.1, hall: 0.9, palace: 1 })
+      item('d4', 'Váy Nữ Hoàng Ánh Kim 5★', 'hg', 360, 480, { garden: 0.5, beach: 0.1, hall: 0.9, palace: 1 }),
+      item('d5', 'Áo dài cưới Sen Đỏ', 'hg', 260, 320, { garden: 0.8, beach: 0.35, hall: 1, palace: 0.95 }),
+      item('d6', 'Áo dài cưới Ngọc Trắng', 'tl', 130, 170, { garden: 1, beach: 0.75, hall: 1, palace: 0.85 }),
+      item('d7', 'Áo dài cưới Hồng Hoa', 'cc', 180, 210, { garden: 1, beach: 0.55, hall: 0.95, palace: 0.8 })
     ],
     hair: [
-      item('h0', 'Tóc xõa cơ bản', 'simple', 0, 0, { garden: 1, beach: 0.9, hall: 0.8, palace: 0.3 }, 0.6),
-      item('h1', 'Tóc búi thấp hoa ngọc', 'tl', 40, 12, { garden: 1, beach: 0.85, hall: 1, palace: 0.9 }),
-      item('h2', 'Tóc xoăn nâu hồng cài nơ', 'cc', 65, 18, { garden: 0.9, beach: 0.35, hall: 1, palace: 0.9 }),
-      item('h3', 'Tóc tết sóng vàng vỏ sò', 'bb', 70, 20, { garden: 1, beach: 1, hall: 0.65, palace: 0.25 }),
-      item('h4', 'Tóc búi tết cài lá vàng 5★', 'hg', 130, 35, { garden: 0.6, beach: 0.15, hall: 0.9, palace: 1 })
+      item('h0', 'Không thêm phụ kiện tóc', 'simple', 0, 0, { garden: 1, beach: 0.9, hall: 0.8, palace: 0.3 }, 0.6),
+      item('h1', 'Kẹp hoa ngọc', 'tl', 40, 12, { garden: 1, beach: 0.85, hall: 1, palace: 0.9 }),
+      item('h2', 'Nơ hồng Mây Hồng', 'cc', 65, 18, { garden: 0.9, beach: 0.35, hall: 1, palace: 0.9 }),
+      item('h3', 'Kẹp vỏ sò biển', 'bb', 70, 20, { garden: 1, beach: 1, hall: 0.65, palace: 0.25 }),
+      item('h4', 'Lược cài lá vàng 5★', 'hg', 130, 35, { garden: 0.6, beach: 0.15, hall: 0.9, palace: 1 })
     ],
     veil: [
       item('v0', 'Voan ngắn cơ bản', 'simple', 0, 0, { garden: 1, beach: 1, hall: 0.8, palace: 0.35 }, 0.6),
@@ -234,9 +237,9 @@
     const withinBudget = quotedPrice <= brief.budget;
     const tips = [];
     if (!withinBudget) tips.push('Vượt ngân sách ' + (quotedPrice - brief.budget) + ' Xu; thử váy hoặc phụ kiện có báo giá thấp hơn.');
-    if (style < 0.75) tips.push('Chọn váy, tóc và voan gần phong cách ' + STYLES[brief.style].name + ' hơn.');
+    if (style < 0.75) tips.push('Chọn váy, phụ kiện tóc và voan gần phong cách ' + STYLES[brief.style].name + ' hơn.');
     if (venue < 0.75) tips.push('Bộ đồ chưa hợp không gian ' + VENUES[brief.venue].name + '; xem độ phù hợp của từng món.');
-    if (cohesion < 0.8) tips.push('Tóc và voan đang lệch với váy; thử các phong cách phối hợp được với nhau.');
+    if (cohesion < 0.8) tips.push('Phụ kiện tóc và voan đang lệch với váy; thử các phong cách phối hợp được với nhau.');
     if (!tips.length) tips.push('Bộ đồ hợp gu, hài hòa với nơi tổ chức và vừa ngân sách.');
     if (model < 10) tips.push('Người mẫu hợp phong cách hoặc được nâng cấp sẽ trình diễn thuyết phục hơn.');
     return resultFor(pieces, breakdown, quotedPrice, withinBudget, tips);
@@ -255,13 +258,13 @@
     const breakdown = [
       criterion('theme', 'Đúng chủ đề', themeFit, 45),
       criterion('harmony', 'Phối hợp hài hòa', cohesion, 25),
-      criterion('accessories', 'Tóc và phụ kiện', accessories, 15),
+      criterion('accessories', 'Phụ kiện tóc và voan', accessories, 15),
       { id: 'model', label: 'Người mẫu', score: model, max: 15 }
     ];
     const tips = [];
     if (themeFit < 0.8) tips.push('Chọn váy và phụ kiện gần chủ đề ' + STYLES[target].name + ' hơn.');
     if (cohesion < 0.8) tips.push('Phối tóc, voan và váy theo các phong cách tương đồng để tăng sự hài hòa.');
-    if (accessories < 0.8) tips.push('Tóc và voan hợp chủ đề sẽ nâng điểm hoàn thiện bộ đồ.');
+    if (accessories < 0.8) tips.push('Phụ kiện tóc và voan hợp chủ đề sẽ nâng điểm hoàn thiện bộ đồ.');
     if (!tips.length) tips.push('Bộ đồ bám sát chủ đề và các phụ kiện phối hợp hài hòa.');
     if (model < 10) tips.push('Thử người mẫu chuyên phong cách này hoặc nâng cấp khả năng trình diễn.');
     return resultFor(pieces, breakdown, pieces.dress.price + pieces.hair.price + pieces.veil.price, true, tips);

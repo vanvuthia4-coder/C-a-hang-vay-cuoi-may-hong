@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="description" content="Cùng Minh Anh chăm sóc tiệm váy cưới Mây Hồng, lắng nghe các cô dâu và giữ lại những câu chuyện qua từng đường kim.">
 <meta name="theme-color" content="#f8eddf">
-<title>Tiệm Váy Cưới Mây Hồng — Những điều được giữ lại · v8</title>
-<link rel="stylesheet" href="styles.css?v=8">
-<link rel="stylesheet" href="management.css?v=8">
-<link rel="stylesheet" href="fashion.css?v=8">
+<title>Tiệm Váy Cưới Mây Hồng — Khách chibi và áo dài cưới · v9</title>
+<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="management.css?v=9">
+<link rel="stylesheet" href="fashion.css?v=9">
 <style>
   :root {
     --ink: #4A2C2A;
@@ -118,8 +118,8 @@
     border-radius: 14px;
   }
 </style>
-<link rel="stylesheet" href="story.css?v=8">
-<link rel="stylesheet" href="typography.css?v=8">
+<link rel="stylesheet" href="story.css?v=9">
+<link rel="stylesheet" href="typography.css?v=9">
 </head>
 <body>
 
@@ -220,7 +220,7 @@
           <p class="story-profile-note">Hồ sơ lưu trên trình duyệt này. Bạn có thể xuất bản lưu để chuyển thiết bị.</p>
         </div>
       </details>
-      <small class="story-edition">v8 · Những điều được giữ lại</small>
+      <small class="story-edition">v9 · Khách chibi và áo dài cưới</small>
     </div>
   </section>
 
@@ -315,10 +315,10 @@
   <section id="modalDressUp" class="fashion-workshop hidden" role="dialog" aria-modal="true" aria-labelledby="dressUpTitle">
     <header class="fashion-header">
       <div><h2 id="dressUpTitle">Xưởng phối đồ</h2><span id="dressUpCoins" class="fashion-wallet">120 Xu</span></div>
-      <button id="btnCloseDressUp" class="lace-btn" type="button" aria-label="Quay lại, bỏ thay đổi trang phục chưa lưu">Quay lại ↩</button>
+      <button id="btnCloseDressUp" class="lace-btn" type="button" aria-label="Quay lại, bỏ thay đổi trang phục chưa lưu">Quay lại</button>
     </header>
     <div id="dressUpBrief" class="fashion-brief hidden"></div>
-    <div class="fashion-model-row"><label for="dressUpModelPicker">Người mẫu</label><select id="dressUpModelPicker"></select></div>
+    <div class="fashion-model-row"><label id="dressUpPickerLabel" for="dressUpModelPicker">Người mẫu</label><select id="dressUpModelPicker"></select></div>
     <div class="fashion-content">
       <div class="fashion-stage">
         <span id="previewStyleBadge" class="fashion-style-badge">Giản dị</span>
@@ -327,12 +327,12 @@
         <p id="previewSetBonus" class="fashion-selected-items"></p>
         <div id="dressUpScore" aria-live="polite"></div>
         <p id="dressUpModelInfo" class="fashion-model-info"></p>
-        <div class="fashion-rename"><input id="inputRenameModel" type="text" maxlength="40" aria-label="Tên người mẫu"><button id="btnSaveModelName" type="button">Lưu tên</button></div>
+        <div id="modelRenameControls" class="fashion-rename"><input id="inputRenameModel" type="text" maxlength="40" aria-label="Tên người mẫu"><button id="btnSaveModelName" type="button">Lưu tên</button></div>
       </div>
       <div class="fashion-closet">
         <div class="fashion-tabs" role="tablist" aria-label="Loại trang phục">
           <button class="tab-pill active" data-du-tab="dress" role="tab" aria-selected="true" type="button">Váy</button>
-          <button class="tab-pill" data-du-tab="hair" role="tab" aria-selected="false" type="button">Tóc</button>
+          <button class="tab-pill" data-du-tab="hair" role="tab" aria-selected="false" type="button">Phụ kiện tóc</button>
           <button class="tab-pill" data-du-tab="veil" role="tab" aria-selected="false" type="button">Voan</button>
         </div>
         <div id="dressUpItemsGrid" class="fashion-wardrobe-grid" aria-label="Các món trong tủ đồ"></div>
@@ -353,7 +353,7 @@
         </div>
       </div>
       <div class="fashion-order-actions">
-        <button id="btnStyleForBride" class="lace-btn primary" type="button">Phối váy · tóc · voan cho cô dâu</button>
+        <button id="btnStyleForBride" class="lace-btn primary" type="button">Phối trang phục cho cô dâu</button>
         <button id="btnApproveBrideLook" class="lace-btn" type="button">Duyệt bộ đang trưng bày & mời thử</button>
       </div>
     </div>
@@ -421,7 +421,7 @@
         <div class="catwalk-model-row"><label for="catwalkModelPicker">Đại diện</label><select id="catwalkModelPicker"></select><button id="btnCatwalkDressUp" class="lace-btn" type="button">Phối đồ</button></div>
         <div id="catwalkScorePreview"></div>
         <div id="catwalkResultBox" class="hidden bg-[#FFF2F6] border-2 border-[#EBC7D6] rounded-2xl p-3 text-center text-xs"></div>
-        <p id="catwalkRewardNote" class="catwalk-rules"></p><p class="text-[11px] text-[#7A545B]">Chủ đề 45 · Hài hòa 25 · Phụ kiện 15 · Người mẫu 15. Xem điểm trước khi thi; đổi tóc và voan có thể cải thiện kết quả.</p>
+        <p id="catwalkRewardNote" class="catwalk-rules"></p><p class="text-[11px] text-[#7A545B]">Chủ đề 45 · Hài hòa 25 · Phụ kiện 15 · Người mẫu 15. Xem điểm trước khi thi; đổi phụ kiện tóc và voan có thể cải thiện kết quả.</p>
         <div class="flex items-center justify-between gap-2 catwalk-footer">
           <div id="catwalkModelNote" class="text-xs font-semibold text-[#6B4A50]">Đại diện: Bảo Trâm</div>
           <button id="btnRunCatwalk" type="button" class="lace-btn primary px-4 py-2 font-display font-bold text-xs cursor-pointer">🎬 Trình Diễn &amp; Chấm Điểm</button>
@@ -473,11 +473,11 @@
       <header><h2 id="helpTitle">Thiết kế cho từng cô dâu</h2><button id="btnCloseHelp" class="lace-btn" type="button">Đóng ✕</button></header>
       <div class="dialog-body">
         <ul>
-          <li><strong>Đón khách:</strong> khách ngắm váy rồi hiện bong bóng hồng. Chạm khách hoặc bấm <strong>Tư vấn</strong> để xem phong cách, địa điểm cưới và ngân sách.</li>
-          <li><strong>Phối riêng:</strong> chọn <strong>Phối cho cô dâu</strong>, thử Váy, Tóc và Voan. Đủ 65 điểm và đúng ngân sách mới duyệt được. Bộ đã duyệt được giữ riêng cho khách.</li>
+          <li><strong>Tư vấn 1/4 lượt:</strong> mỗi 4 lượt khách có 1 lượt cần tư vấn và thử váy; 3 lượt tự chọn bộ trưng bày rồi ra quầy nếu phù hợp. Khách đi đôi tính là một lượt. Chạm bong bóng hồng hoặc bấm <strong>Tư vấn</strong> khi khách cần giúp.</li>
+          <li><strong>Phối riêng:</strong> chọn Váy, Phụ kiện tóc và Voan. Khuôn mặt và tóc gốc của khách được giữ nguyên khi đổi bộ; đổi bục tham khảo cũng không đổi khách. Đủ 65 điểm và đúng ngân sách mới duyệt được.</li>
           <li><strong>Hai loại giá:</strong> Xu mở khóa là chi phí tiệm mua món một lần. Giá bộ là báo giá cho cô dâu; ngân sách tính trên giá này trước thưởng tư vấn, phong cách, người mẫu và nâng cấp tiệm.</li>
           <li><strong>Xưởng phối đồ:</strong> phối tự do từ menu để chuẩn bị bộ trưng bày; bấm Lưu lên bục để áp dụng. Quay lại hủy lựa chọn chưa lưu, các món đã mua vẫn thuộc tủ.</li>
-          <li><strong>Album:</strong> mỗi đơn đã thanh toán lưu bộ váy thật cùng điểm và ngày phục vụ vào 120 kỷ niệm gần nhất. Xem 5 phong cách; vào Nhật ký tiệm để đọc lời mở đầu và dùng tim mở 3 chương truyện có minh họa.</li>
+          <li><strong>Album:</strong> mỗi đơn đã thanh toán lưu đúng khách, trang phục, điểm và ngày phục vụ vào 120 kỷ niệm gần nhất. Xem 5 phong cách; vào Nhật ký tiệm để đọc lời mở đầu và dùng tim mở 3 chương truyện có minh họa.</li>
           <li><strong>Thử váy:</strong> mỗi phòng phục vụ một khách. Khi phòng bận, khách xếp hàng. Thanh dưới chân thể hiện sự kiên nhẫn.</li>
           <li><strong>Thu tiền:</strong> chạm khách ở quầy hoặc bấm <strong>Thu tiền</strong>. Khách đúng phong cách sẽ trả thêm và tặng nhiều tim hơn.</li>
           <li><strong>Thuê và tăng cấp:</strong> nhân viên giúp tư vấn/thu tiền tự động. Phục vụ chọn bộ phù hợp nhất đang trưng bày; khách có thể từ chối nếu chưa có bộ đáp ứng yêu cầu. Xem chỉ số hiện tại và cấp tiếp theo trước khi nâng.</li>
@@ -510,10 +510,11 @@
 
 </div>
 
-<script src="story-data.js?v=8"></script>
-<script src="progress.js?v=8"></script>
-<script src="fashion.js?v=8"></script>
-<script src="fashion-preview.js?v=8"></script>
-<script src="game.js?v=8"></script>
+<script src="story-data.js?v=9"></script>
+<script src="progress.js?v=9"></script>
+<script src="fashion.js?v=9"></script>
+<script src="character-art.js?v=9"></script>
+<script src="fashion-preview.js?v=9"></script>
+<script src="game.js?v=9"></script>
 </body>
 </html>

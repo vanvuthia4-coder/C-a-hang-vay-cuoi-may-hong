@@ -1,4 +1,4 @@
-/* Tiệm Váy Cưới Mây Hồng — complete, validated local saves, schema v6. */
+/* Tiệm Váy Cưới Mây Hồng — validated local saves, schema v7 (game v9). */
 (function (root, factory) {
   'use strict';
   const api = factory();
@@ -7,7 +7,7 @@
 })(typeof window === 'object' ? window : null, function () {
   'use strict';
 
-  const VERSION = 6;
+  const VERSION = 7;
   const FORMAT = 'may-hong-save';
   const MAX_INPUT_LENGTH = 1024 * 1024;
   const PHASES = new Set(['toPodium', 'admire', 'waitConsult', 'waitBooth', 'toBooth', 'fitting', 'react', 'toCashier', 'waitPay', 'exit']);
@@ -19,12 +19,15 @@
   const TUTORIAL_STEPS = new Set(['consult', 'pay', 'upgrade', 'done']);
   const OUTFIT_PARTS = { hair: 'h', dress: 'd', top: 't', skirt: 's', veil: 'v' };
   const STARTER_ITEMS = ['h0', 'd0', 't0', 's0', 'v0'];
+  const SOLO_NAMES = ['Hà Vy', 'Bích Ngọc', 'Minh Châu', 'Khánh An', 'Thanh Trúc', 'Bảo Hân', 'Thảo Nguyên', 'Bảo Ngọc', 'Diệp Chi', 'Quỳnh Anh'];
+  const COUPLE_NAMES = ['Hà Vy & Đức Anh', 'Thanh Trúc & Gia Huy', 'Bích Ngọc & Minh Khôi', 'Khánh An & Hoàng Nam', 'Bảo Ngọc & Nhật Minh'];
   const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const record = o => !!o && typeof o === 'object' && !Array.isArray(o) && Object.prototype.toString.call(o) === '[object Object]';
   const field = (o, k, fallback) => record(o) && own(o, k) ? o[k] : fallback;
   const staffId = value => typeof value === 'string' && /^st[0-9]$/.test(value);
   const modelId = value => typeof value === 'string' && /^st[4-9]$/.test(value);
-  const itemId = value => typeof value === 'string' && /^[hdtsv][0-4]$/.test(value);
+  const itemId = value => typeof value === 'string' && /^(?:d[0-7]|[htsv][0-4])$/.test(value);
+  const slotItem = (value, prefix) => itemId(value) && value[0] === prefix;
 
   function error(message) { return new Error('Bản lưu không hợp lệ: ' + message); }
 
@@ -87,7 +90,7 @@
       for (const part of Object.keys(OUTFIT_PARTS)) {
         const prefix = OUTFIT_PARTS[part];
         const selected = field(raw, part, prefix + '0');
-        if (typeof selected === 'string' && new RegExp('^' + prefix + '[0-4]$').test(selected) &&
+        if (slotItem(selected, prefix) &&
             (!requireOwned || unlockedSet.has(selected))) result[part] = selected;
         else {
           result[part] = prefix + '0';
@@ -154,9 +157,9 @@
       for (const part of Object.keys(OUTFIT_PARTS)) {
         const prefix = OUTFIT_PARTS[part];
         const selected = field(old, part);
-        if (typeof selected === 'string' && new RegExp('^' + prefix + '[0-4]$').test(selected)) {
+        if (slotItem(selected, prefix)) {
           if (unlockedSet.has(selected)) outfit[part] = selected;
-          else if (legacy && sourceVersion !== 5) {
+          else if (legacy && (sourceVersion === undefined || sourceVersion === 4)) {
             // Early saves sometimes stored an equipped item without its unlock list.
             outfit[part] = selected;
             unlockedSet.add(selected); s.unlockedItems.push(selected);
@@ -170,7 +173,8 @@
       outfit.mode = field(old, 'mode') === 'mix' ? 'mix' : 'full';
       // Old full sets rendered the matching hair and veil implicitly. Preserve
       // that appearance once on v4/v5 migration without changing chosen extras.
-      if (legacy && outfit.mode === 'full' && /^d[1-4]$/.test(outfit.dress) &&
+      if (legacy && (sourceVersion === undefined || sourceVersion === 4 || sourceVersion === 5) &&
+          outfit.mode === 'full' && /^d[1-4]$/.test(outfit.dress) &&
           field(old, 'hair', 'h0') === 'h0' && field(old, 'veil', 'v0') === 'v0') {
         const suffix = outfit.dress.slice(1);
         outfit.hair = 'h' + suffix; outfit.veil = 'v' + suffix;
@@ -230,6 +234,10 @@
     s.dayUpgrades = int(field(source, 'dayUpgrades'), 0, 0, 1000, 'nâng cấp trong ngày');
     s.spawnTimer = real(field(source, 'spawnTimer'), 1.2, 0, 600, 'nhịp khách đến');
     s.nextCustId = int(field(source, 'nextCustId'), 1, 1, 1000000000, 'mã khách tiếp theo');
+    const oldNextCustId = field(source, 'nextCustId');
+    const cycleFallback = Number.isInteger(oldNextCustId) && oldNextCustId >= 1
+      ? (oldNextCustId - 1) % 4 : 0;
+    s.consultationCycle = int(field(source, 'consultationCycle'), cycleFallback, 0, 3, 'nhịp tư vấn');
     s.catwalkRewardDay = int(field(source, 'catwalkRewardDay'), -1, -1, s.day, 'ngày nhận thưởng catwalk');
     s.missionDay = int(field(source, 'missionDay'), s.day, 1, s.day, 'ngày nhiệm vụ');
     const claimed = field(source, 'missionClaimed');
@@ -284,6 +292,21 @@
           quote: real(field(raw, 'quote'), 0, 0, 10000, 'giá trong album'),
           earnedHearts: int(field(raw, 'earnedHearts'), 0, 0, 10000, 'tim trong album')
         };
+        // A customer's face belongs to the visit, never to the model used to score an outfit.
+        const savedIdentity = field(raw, 'identity');
+        const identityKind = entry.isCouple ? 'couple' : 'solo';
+        const identityLimit = entry.isCouple ? 4 : 9;
+        if (field(savedIdentity, 'kind') === identityKind &&
+            Number.isInteger(field(savedIdentity, 'index')) &&
+            savedIdentity.index >= 0 && savedIdentity.index <= identityLimit) {
+          entry.identity = { kind: identityKind, index: savedIdentity.index };
+        } else {
+          const stockNames = entry.isCouple ? COUPLE_NAMES : SOLO_NAMES;
+          const nameIndex = stockNames.indexOf(entry.customerName);
+          entry.identity = { kind: identityKind, index: nameIndex >= 0 ? nameIndex : 0 };
+          if (nameIndex < 0) warn('Một trang album cũ không lưu hình khách; đã dùng hình khách mặc định.');
+        }
+        if (typeof field(raw, 'needsConsultation') === 'boolean') entry.needsConsultation = raw.needsConsultation;
         const collectionKey = text(field(raw, 'collectionKey'), '', 48);
         if (/^[a-zA-Z0-9_-]{1,48}$/.test(collectionKey)) entry.collectionKey = collectionKey;
         const createdAt = field(raw, 'createdAt');
@@ -336,6 +359,8 @@
           paid: field(raw, 'paid', field(raw, 'checkedOut', false)) === true,
           lost: field(raw, 'lost', false) === true,
           consulted: field(raw, 'consulted', false) === true,
+          // Missing legacy values finish their existing guided visit; explicit false stays false.
+          needsConsultation: field(raw, 'needsConsultation', true) !== false,
           request: request(field(raw, 'request')),
           assignedOutfit: outfitSnapshot(field(raw, 'assignedOutfit'), true),
           assignedModelId: modelId(field(raw, 'assignedModelId')) && own(s.hiredStaff, raw.assignedModelId) ? raw.assignedModelId : null,
@@ -416,17 +441,17 @@
     inspectInput(data);
     if (own(data, 'format')) {
       if (data.format !== FORMAT) throw error('không phải tệp sao lưu Mây Hồng.');
-      if (![4, 5, VERSION].includes(data.version)) throw error('phiên bản tệp chưa được hỗ trợ.');
+      if (![4, 5, 6, VERSION].includes(data.version)) throw error('phiên bản tệp chưa được hỗ trợ.');
       if (!record(data.game)) throw error('thiếu tiến trình game.');
       envelopeVersion = data.version;
       data = data.game;
     }
     const version = field(data, 'version', field(data, 'saveVersion', field(data, 'schemaVersion', envelopeVersion)));
-    if (version !== undefined && ![4, 5, VERSION].includes(version)) throw error('phiên bản tiến trình chưa được hỗ trợ.');
+    if (version !== undefined && ![4, 5, 6, VERSION].includes(version)) throw error('phiên bản tiến trình chưa được hỗ trợ.');
     if (!['day', 'coins', 'hearts', 'trophies', 'shopLevel', 'hiredStaff', 'unlockedItems'].some(k => own(data, k))) throw error('không tìm thấy dữ liệu cửa tiệm.');
     const legacy = version !== VERSION;
     const result = normalize(data, legacy, version);
-    if (legacy) result.warnings.unshift('Đã chuyển bản lưu cũ sang phiên bản 6; dữ liệu thiếu được bổ sung bằng giá trị khởi đầu.');
+    if (legacy) result.warnings.unshift('Đã chuyển bản lưu cũ sang phiên bản 7; dữ liệu thiếu được bổ sung bằng giá trị khởi đầu.');
     return result;
   }
 

@@ -1,6 +1,6 @@
 {
-  "version": "v8.0.0",
-  "notes": "Poster mở đầu và 9 khung truyện chibi theo mẫu Minh Anh. Giữ 15 cảnh văn bản Những điều được giữ lại, Times New Roman ưu tiên, gameplay và dữ liệu tiến trình v6/v7. Gói tĩnh dùng được trên GitHub Pages.",
+  "version": "v9.0.0",
+  "notes": "Tích hợp khách, cặp đôi, nhân viên chibi, váy trắng 1 sao và 3 áo dài cưới. Giữ nguyên khuôn mặt khi phối đồ. Mỗi 4 lượt khách có 1 lượt tư vấn thử váy, 3 lượt tự chọn bộ trưng bày. Giữ poster và cốt truyện v8, nâng bản lưu lên schema 7 có đọc bản cũ.",
   "balance": {
     "startCoins": 120,
     "shiftSec": 90,
@@ -65,6 +65,30 @@
       "stars": 5,
       "cost": 360,
       "pay": 480
+    },
+    {
+      "id": "d5",
+      "name": "Áo dài cưới Sen Đỏ",
+      "style": "Hoàng gia",
+      "stars": 5,
+      "cost": 260,
+      "pay": 320
+    },
+    {
+      "id": "d6",
+      "name": "Áo dài cưới Ngọc Trắng",
+      "style": "Thanh lịch",
+      "stars": 2,
+      "cost": 130,
+      "pay": 170
+    },
+    {
+      "id": "d7",
+      "name": "Áo dài cưới Hồng Hoa",
+      "style": "Công chúa",
+      "stars": 3,
+      "cost": 180,
+      "pay": 210
     }
   ],
   "assets": {},

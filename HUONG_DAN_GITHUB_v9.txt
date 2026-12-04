@@ -1,0 +1,107 @@
+TIỆM VÁY CƯỚI MÂY HỒNG — v9.0.0
+Ghép nhân vật, trang phục và tư vấn theo nhu cầu · 04/12/2026
+
+CHỌN GÓI NÀO?
+
+Nếu bạn tải lên GitHub bằng điện thoại, dùng:
+Tiem_Vay_Cuoi_May_Hong_v9_3_Tep_GitHub.zip
+
+Gói này chạy bằng đúng ba tệp, không cần chọn thư mục assets/vendor:
+  index.html
+  may-hong-v9-1.js
+  may-hong-v9-2.js
+
+Các tệp hướng dẫn, kiểm tra và giấy phép đi kèm có thể tải cùng.
+Không đổi tên ba tệp chạy game. Hai tệp JS phải lấy từ cùng một gói.
+Ảnh, font và mã game đã được nhúng trong hai tệp JS.
+
+Nếu muốn chỉnh từng tệp mã nguồn hoặc thay ảnh về sau, dùng:
+Tiem_Vay_Cuoi_May_Hong_v9_Ma_Nguon.zip
+
+Bản mã nguồn cần tải toàn bộ thư mục đã giải nén, bao gồm assets/ và
+vendor/. Không trộn index.html của bản này với hai JS của bản ba tệp.
+
+CÁC BƯỚC TẢI LÊN GITHUB
+
+1. Mở game hiện tại, vào Xếp hạng → Xuất bản lưu đầy đủ.
+   Giữ tệp JSON này làm bản dự phòng tiến trình.
+
+2. Tải và giải nén một trong hai gói ZIP ở trên.
+   Nếu dùng Android, chọn “Giải nén” trong ứng dụng quản lý tệp.
+
+3. Mở repository:
+   https://github.com/vanvuthia4-coder/C-a-hang-vay-cuoi-may-hong
+   Chọn nhánh đang dùng cho Pages.
+
+4. Bấm Add file → Upload files.
+   Với gói ba tệp, chọn index.html và cả hai may-hong-v9-*.js.
+   Đặt chúng cùng một thư mục với nhau, ở nơi chứa index.html hiện tại.
+   Nếu Pages xuất bản từ /docs thì tải vào /docs.
+   Ghi đè index.html trùng tên và bấm Commit changes.
+
+5. Đợi lần triển khai mới trong tab Actions hoàn tất.
+   Mở lại:
+   https://vanvuthia4-coder.github.io/C-a-hang-vay-cuoi-may-hong/
+
+6. Màn hình đầu phải ghi: v9 · Khách chibi và áo dài cưới.
+   Vào game sẽ thấy khách và nhân viên theo bộ tranh chibi mới.
+
+Chỉ tải tệp ZIP lên repository sẽ chưa cập nhật website. Cần tải các tệp
+BÊN TRONG sau khi giải nén. index.html phải nằm ngay trong thư mục Pages
+đang xuất bản, không bị lồng thêm một thư mục tên gói.
+
+Nếu Pages đã chạy trước đó, giữ nguyên nhánh/thư mục đang hoạt động.
+Nếu cần thiết lập: Settings → Pages → Build and deployment → Source:
+Deploy from a branch; chọn nhánh chứa game, /(root) hoặc /docs đúng với
+vị trí index.html, rồi Save.
+
+NỘI DUNG BẢN CẬP NHẬT
+
+- 10 khách lẻ, 5 cặp đôi và 10 nhân viên/người mẫu dùng bộ ảnh chibi mới.
+- Thử váy dùng đúng đầu, mặt và tóc của khách. Chọn bục tham khảo khác
+  không thay danh tính; người đi cùng vẫn giữ nguyên.
+- Có váy trắng cơ bản 1 sao và ba áo dài cưới: đỏ, trắng, hồng.
+- Phụ kiện tóc thêm kẹp hoa, nơ, kẹp vỏ sò hoặc lược cài trên tóc gốc.
+- Album lưu đúng khách cùng bộ đồ đã chốt.
+- Một trong mỗi bốn lượt khách mới cần tư vấn/thử đồ. Ba lượt còn lại
+  chọn bộ trưng bày phù hợp và đến quầy thanh toán, không vào phòng thử.
+- Một cặp đôi tính là một lượt. Chu kỳ được giữ qua đổi ngày/tải lại.
+- Lượt hướng dẫn đầu tiên vẫn tư vấn; khách cũ đang được phục vụ hoàn tất
+  luồng đang có. Các lượt khách mới sau đó theo tỉ lệ một-trên-bốn.
+- Khách tự chọn cần bộ đạt ít nhất 65 điểm và trong ngân sách; nếu không
+  phù hợp, họ rời đi, không bị bắt thử đồ.
+
+TIẾN TRÌNH, TRUYỆN VÀ FONT
+
+V9 dùng schema bản lưu 7, đọc được schema 4/5/6. Giữ dữ liệu cũ trong cùng
+địa chỉ game, cùng trình duyệt và hồ sơ. Chuyển thiết bị/trình duyệt hãy
+dùng Xuất bản lưu đầy đủ / Nhập bản lưu. GitHub không đồng bộ hồ sơ.
+
+Album cũ dùng tên chuẩn được ghép về khách tương ứng. Nếu tên cũ đã sửa
+và không thể nhận diện, game dùng mẫu đầu tiên và ghi cảnh báo chuyển đổi.
+
+Poster chibi, 15 cảnh truyện, nhiệm vụ, Catwalk và các hoạt động quản lý
+khác tiếp tục có trong gói. Font ưu tiên Times New Roman có trên thiết bị;
+thiết bị thiếu font này dùng Liberation Serif đi kèm. Không nhúng tệp font
+Times New Roman. Lời kể và nút bấm là văn bản thật; chữ poster nằm trong ảnh.
+
+NẾU KHÔNG THẤY BẢN MỚI
+
+- Kiểm tra đúng nhánh/thư mục Pages và trạng thái triển khai trong Actions.
+- Bản ba tệp: tải đủ hai JS đúng tên từ cùng gói; xem thông báo trên màn
+  tải nếu thiếu dữ liệu hoặc trộn phiên bản.
+- Bản mã nguồn: kiểm tra đã có đầy đủ thư mục assets và vendor.
+- Tải lại trang hoặc mở tab mới. Không xóa dữ liệu trang trước khi có bản
+  sao tiến trình nếu bạn muốn giữ lượt chơi.
+
+KIỂM TRA
+
+Kết quả chi tiết trong KIEM_TRA_v9.txt đi kèm. Đã kiểm tra logic tự động
+và dùng Canvas kết xuất phần ghép nhân vật, đối chiếu vùng mặt. Chưa kiểm
+thử trực tiếp trên điện thoại hoặc trình duyệt thật trong môi trường
+đóng gói. Gói được tạo để bạn tải lên; chưa tự cập nhật website công khai.
+
+TÀI LIỆU GITHUB ĐÃ ĐỐI CHIẾU
+
+https://docs.github.com/en/repositories/working-with-files/managing-files/adding-a-file-to-a-repository
+https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site

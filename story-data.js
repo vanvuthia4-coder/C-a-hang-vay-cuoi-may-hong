@@ -1,4 +1,4 @@
-/* Mây Hồng v8 — original Vietnamese story, paired with chibi story pages.
+/* Mây Hồng v9 — original Vietnamese story, paired with chibi story pages.
  * Reading this module never changes coins, orders, hearts, or save data.
  */
 (function (root, factory) {
@@ -7,7 +7,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
   const story = {
-  "version": "8.0.0",
+  "version": "9.0.0",
   "title": "Mây Hồng — Những điều được giữ lại",
   "subtitle": "Một tiệm váy, những cuộc hẹn và cách học lại việc lắng nghe.",
   "intro": [

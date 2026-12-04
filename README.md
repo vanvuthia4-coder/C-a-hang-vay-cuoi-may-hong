@@ -1,110 +1,114 @@
-# Tiệm Váy Cưới Mây Hồng — v8.0.0
+# Tiệm Váy Cưới Mây Hồng — v9.0.0
 
-**Những điều được giữ lại** · Poster mở đầu và cốt truyện chibi
+**Khách chibi, áo dài cưới và tư vấn theo nhu cầu** · 04/12/2026
 
-<img src="assets/story/poster-v8.png" width="320" alt="Poster Mây Hồng: Minh Anh chibi đứng trước tiệm váy cưới">
+Bản cập nhật ghép bộ ảnh khách, cặp đôi, nhân viên và trang phục đã chọn vào game. Khi thử trang phục, khách giữ nguyên khuôn mặt và tóc gốc. Trong mỗi nhóm bốn lượt khách mới, một lượt cần tư vấn thử đồ; ba lượt còn lại tự chọn bộ trưng bày và đến quầy thanh toán nếu phù hợp.
 
-Đây là bản game đầy đủ, chạy bằng HTML, CSS và JavaScript trên GitHub Pages. Giải nén gói cập nhật rồi đưa nội dung vào thư mục xuất bản của game. Không cần cài npm, biên dịch hoặc dùng máy chủ xử lý phía sau.
+Đây là bản game đầy đủ cho GitHub Pages. Không cần npm, biên dịch hay máy chủ xử lý phía sau.
 
-## Có gì mới?
+## Những thay đổi chính
 
-- Poster vừa vẽ xuất hiện ở màn hình đầu và màn hình mở cửa tiệm. Ảnh được hiển thị trọn vẹn, với các nút chơi thật nằm bên dưới.
-- Minh Anh mang tạo hình chibi theo mẫu: tóc nâu, nơ hồng, váy hoa, tạp dề kem và thước dây vàng.
-- Sáu khung tranh mở đầu và ba khung tranh chương thay cho minh họa cũ. Game lấy đúng vùng tranh từ hai bảng ảnh, bỏ vùng tiêu đề và chú thích của bản poster truyện khi hiển thị từng cảnh.
-- Giữ đầy đủ 15 cảnh văn bản đã viết lại: 6 cảnh mở đầu và 3 chương, mỗi chương 3 cảnh. Ba cảnh trong cùng một chương dùng chung tranh chủ đề của chương đó.
-- Lời kể là văn bản riêng, ưu tiên Times New Roman; có cuộn, chuyển trang, đọc sau và đọc lại.
-- Form đăng nhập/tạo hồ sơ nằm trong mục mở rộng dưới poster. Nút **Chơi ngay** tiếp tục dùng hồ sơ Khách hiện có hoặc tạo lượt chơi mới nếu chưa có.
-- Giữ lối chơi quản lý tiệm, phối Váy/Tóc/Voan, đơn cô dâu, album, nhân viên, nhiệm vụ và Catwalk từ bản trước.
+- Thay ảnh của 10 khách lẻ, 5 cặp đôi và bộ 10 nhân viên/người mẫu bằng tranh chibi mới.
+- Tách phần đầu của khách khỏi phần trang phục. Đổi váy, đổi bục tham khảo, mở lại màn phối đồ hoặc xem album đều dùng đúng danh tính khách. Với cặp đôi, người đi cùng được giữ nguyên.
+- Thêm váy trắng cơ bản 1 sao và ba áo dài cưới: **Sen Đỏ**, **Ngọc Trắng**, **Hồng Hoa**. Các bộ váy còn lại dùng trang phục trong bảng người mẫu mới.
+- Ô **Phụ kiện tóc** thêm kẹp hoa, nơ, kẹp vỏ sò hoặc lược cài lên tóc gốc. Các mã vật phẩm, giá và cách chấm điểm của ô này được giữ để bản lưu cũ tiếp tục dùng được.
+- Một trong mỗi bốn lượt khách mới cần tư vấn và thử đồ. Ba lượt tự chọn dùng bộ phù hợp nhất đang trưng bày, sau đó thanh toán theo luồng hiện có; họ không đi qua phòng thử.
+- Album lưu thêm danh tính khách cùng bộ đồ đã chốt, để ảnh không biến thành người mẫu khác khi xem lại.
+- Tiếp tục dùng poster chibi, 15 cảnh truyện, nhiệm vụ, nhân viên, Catwalk và font có chân từ bản trước.
+
+## Quy tắc tư vấn 1/4
+
+Bộ đếm đi theo lượt khách vào tiệm và được lưu qua lần tải lại hoặc đổi ngày. Một cặp đôi tính là một lượt. Lượt hướng dẫn đầu tiên vẫn cần tư vấn; ba lượt tiếp theo tự chọn, rồi chu kỳ lặp lại. Đây là chu kỳ một-trên-bốn, không phải phép bốc ngẫu nhiên có thể tạo một hàng dài toàn khách cần thử.
+
+Khách tự chọn vẫn phải tìm được bộ trưng bày đạt ít nhất 65 điểm và nằm trong ngân sách. Nếu chưa có bộ phù hợp, khách rời tiệm; game không ép họ chuyển sang tư vấn. Vì vậy, phối các bục trưng bày đa dạng vẫn có tác dụng. Tiền và album chỉ được ghi nhận khi hoàn tất thanh toán, không ghi ngay lúc khách chọn bộ.
+
+Khách đang được phục vụ trong bản lưu cũ sẽ hoàn tất luồng tư vấn đang có. Tỉ lệ mới áp dụng cho các lượt khách mới tạo sau khi cập nhật.
+
+## Tám lựa chọn trang phục
+
+| Mã | Trang phục | Ghi chú |
+| --- | --- | --- |
+| d0 | Váy trắng 1★ đơn giản | Bộ 1 sao, không cần mua mở khóa |
+| d1 | Váy Bliss Hoa Nổi | Dùng trang phục người mẫu ren trắng |
+| d2 | Váy Công Chúa Mây Hồng | Dùng trang phục người mẫu hồng |
+| d3 | Váy Voan Gió Biển | Dùng trang phục người mẫu xanh |
+| d4 | Váy Nữ Hoàng Ánh Kim 5★ | Dùng trang phục người mẫu vàng |
+| d5 | Áo dài cưới Sen Đỏ | Đỏ thêu vàng, cổ đứng |
+| d6 | Áo dài cưới Ngọc Trắng | Trắng, cổ thuyền, tay lỡ |
+| d7 | Áo dài cưới Hồng Hoa | Hồng hoa, cổ vuông, tay phồng |
+
+Tên chi tiết và mức sao của các bộ đã có tiếp tục theo dữ liệu cửa hàng. Ba áo dài mới có giá mở khóa lần lượt 260, 130 và 180 Xu; mức báo giá cơ bản lần lượt 320, 170 và 210 Xu trước phụ kiện/voan.
 
 ## Đưa bản cập nhật lên GitHub Pages
 
-### Cập nhật repository đang chạy game
+Có hai cách đóng gói cùng một game. Chỉ chọn một cách để tải lên.
+
+### Cách A — Bản ba tệp dành cho điện thoại
+
+Dùng gói `Tiem_Vay_Cuoi_May_Hong_v9_3_Tep_GitHub.zip` đi kèm bản phát hành. Sau khi giải nén, tải cùng lúc ba tệp `index.html`, `may-hong-v9-1.js`, `may-hong-v9-2.js` vào thư mục đang xuất bản. Ảnh, font, CSS và mã game đã nằm trong hai tệp JS, nên không phải chọn thư mục `assets` hoặc `vendor` trên điện thoại.
+
+Hai tệp JS có mã kiểm tra cùng phiên bản; phải tải đủ cả hai từ cùng một gói. Đừng đổi tên tệp. Các tệp hướng dẫn/giấy phép có thể tải cùng, nhưng ba tệp trên là phần cần để chạy game.
+
+### Cách B — Bản đầy đủ thư mục để chỉnh sửa
+
+Dùng gói `Tiem_Vay_Cuoi_May_Hong_v9_Ma_Nguon.zip`. Giữ nguyên tất cả tệp và thư mục sau khi giải nén, đặc biệt `assets/` và `vendor/`. `index.html` phải nằm ngay đầu thư mục xuất bản. Bản này thuận tiện khi muốn chỉnh riêng mã, ảnh hoặc cốt truyện.
+
+### Các bước chung
 
 1. Trong game hiện tại, vào **Xếp hạng → Xuất bản lưu đầy đủ** để giữ một bản JSON dự phòng.
-2. Giải nén tệp ZIP trên máy. Gói đã đặt `index.html` ngay ở cấp đầu tiên.
+2. Giải nén gói đã chọn. Tải các tệp bên trong; tệp ZIP để tải về không tự trở thành website.
 3. Mở repository `vanvuthia4-coder/C-a-hang-vay-cuoi-may-hong` và nhánh đang xuất bản Pages.
-4. Dùng **Add file → Upload files**, hoặc Git/GitHub Desktop, để đưa **toàn bộ tệp và thư mục đã giải nén** vào vị trí chứa `index.html` hiện tại. Ghi đè tệp trùng tên và giữ nguyên cấu trúc `assets/`, `vendor/`.
-5. Commit thay đổi. Nếu game đang xuất bản từ `main` và `/(root)`, giữ đúng thiết lập đó. Nếu game dùng `/docs`, đưa nội dung gói vào `/docs`.
-6. Chờ lần triển khai Pages hoàn tất rồi mở lại địa chỉ game. Màn hình đầu sẽ có poster chibi và dòng **v8 · Những điều được giữ lại**.
+4. Chọn **Add file → Upload files**, tải nội dung vào vị trí đang có `index.html`, rồi commit. Nếu Pages dùng `/docs`, đặt nội dung tại `/docs`.
+5. Chờ triển khai trong tab **Actions** hoàn tất và mở lại game. Màn đầu phải ghi **v9 · Khách chibi và áo dài cưới**.
 
-**Tải các tệp sau khi giải nén; không chỉ tải tệp ZIP lên repository.** Nếu chọn cả một thư mục bọc ngoài, hãy kiểm tra `index.html` vẫn nằm đúng ở đầu thư mục xuất bản, không bị lồng thêm một cấp.
-
-Gói có sẵn `.nojekyll` để dùng như website tĩnh. Tệp này có thể bị ứng dụng giải nén hoặc quản lý tệp ẩn đi; hãy giữ nó trong thư mục xuất bản. Không cần thay đổi workflow nếu cấu hình Pages hiện tại đang hoạt động với thư mục này.
-
-### Nếu cần thiết lập Pages từ đầu
-
-Trong repository, chọn **Settings → Pages → Build and deployment → Source: Deploy from a branch**. Chọn nhánh chứa game, ví dụ `main`, chọn **/(root)** nếu `index.html` ở gốc, rồi bấm **Save**.
-
-Địa chỉ dự kiến khi giữ nguyên repository:
+Nếu cần thiết lập Pages: **Settings → Pages → Build and deployment → Deploy from a branch**; chọn nhánh chứa game và **/(root)** nếu `index.html` ở gốc, rồi **Save**. Với repository hiện tại, địa chỉ là:
 
 https://vanvuthia4-coder.github.io/C-a-hang-vay-cuoi-may-hong/
 
-Bản cập nhật này là gói để bạn tải lên; việc tạo gói không tự thay đổi website đang công khai.
+Gói này chưa được đẩy lên repository hoặc triển khai công khai thay bạn.
 
-## Cách đi qua phần truyện
+## Tiến trình, truyện và font chữ
 
-Hồ sơ mới sẽ vào 6 cảnh mở đầu, sau đó tới vị khách hướng dẫn Hà Vy. Có thể chọn **Đọc sau** để chơi ngay. Khi đang đọc, ca chơi được tạm dừng.
+Bản lưu v9 dùng schema 7 và tiếp nhận schema 4, 5, 6. Tiền, ngày, tim, nhân viên, đồ đã mua, nhiệm vụ và chương truyện tiếp tục được chuyển đổi. Bộ đếm tư vấn và danh tính trong album là dữ liệu bổ sung. Album cũ có tên khách tiêu chuẩn được ghép lại với khách tương ứng; tên đã sửa không nhận diện được sẽ dùng mẫu đầu tiên và ghi cảnh báo chuyển đổi.
 
-Hồ sơ đã chơi có thể chọn **Đọc lời mở đầu** ở màn ngoài tiệm, hoặc vào **Album → Nhật ký tiệm**. Đọc lại không đặt lại ngày, đồng hồ, tiền, tim hay khách đang phục vụ.
+Tiến trình lưu cục bộ trên cùng địa chỉ website, cùng trình duyệt và cùng hồ sơ. Chuyển thiết bị hoặc trình duyệt hãy dùng chức năng xuất/nhập JSON. GitHub không đồng bộ hồ sơ người chơi.
 
-| Phần truyện | Điều kiện đọc |
-| --- | --- |
-| Lời mở đầu, 6 cảnh | Miễn phí |
-| Nét bút ở trang cuối | Ít nhất 1 đơn trong album, mở bằng 10 tim |
-| Một chỗ ngồi trong vườn | Ít nhất 3 đơn trong album, mở bằng 18 tim |
-| Bức thư có mùi gió biển | Ít nhất 1 đơn cưới bên biển trong album, mở bằng 25 tim |
+Poster và nội dung **Những điều được giữ lại** tiếp tục gồm 6 cảnh mở đầu và 3 chương, mỗi chương 3 cảnh. Đọc lại trong **Album → Nhật ký tiệm** không đặt lại ca chơi. Điều kiện/tim mở chương giữ như trước.
 
-Các chương đã mở từ v6/v7 tiếp tục được mở; đọc lại không bị trừ tim thêm. Trên máy tính, có thể dùng phím trái/phải để chuyển trang và Esc để đóng.
+CSS và chữ canvas ưu tiên **Times New Roman** nếu thiết bị có. Nếu thiếu, game dùng **Liberation Serif** đi kèm, hỗ trợ tiếng Việt. Gói không chứa tệp font Times New Roman. Chữ đã vẽ trên poster vẫn là một phần của ảnh.
 
-## Tiến trình và font chữ
-
-Schema bản lưu vẫn là 6. Bản này giữ nguyên mô-đun lưu tiến trình và mô-đun phối đồ của v7. Tiến trình tiếp tục được đọc trên cùng địa chỉ website, cùng trình duyệt và cùng hồ sơ; chuyển thiết bị/trình duyệt dùng chức năng xuất/nhập JSON của game. Hồ sơ được lưu cục bộ, không đồng bộ tài khoản qua GitHub.
-
-CSS và chữ canvas ưu tiên **Times New Roman**. Thiết bị không có font này sẽ dùng **Liberation Serif** đi kèm, đủ dấu tiếng Việt và có giấy phép trong `vendor/fonts/`. Gói không chứa tệp font Times New Roman. Chữ trên poster là một phần của ảnh; lời kể và nút bấm trong game vẫn là văn bản thật.
-
-## Các tệp chính
+## Các tệp để chỉnh sửa
 
 | Tệp | Vai trò |
 | --- | --- |
-| `index.html` | Màn hình đầu, các nút và khung giao diện |
-| `game.js` | Vận hành game, đọc truyện và vẽ từng vùng tranh |
-| `story-data.js` | Nội dung 15 cảnh, mô tả ảnh và tọa độ từng khung |
-| `story.css` | Bố cục poster, form hồ sơ và trang truyện |
+| `game.js` | Luồng phục vụ, chu kỳ tư vấn, giao diện, tiệm và album |
+| `character-art.js` | Tọa độ phần đầu, người đi cùng và vùng trang phục |
+| `fashion-preview.js` | Ghép đầu gốc với trang phục, vẽ phụ kiện và ảnh xem trước |
+| `fashion.js` | Danh mục và chấm điểm bộ đồ |
+| `progress.js` | Lưu/nhập và chuyển đổi tiến trình schema 7 |
+| `story-data.js` | 15 cảnh văn bản, tọa độ tranh truyện |
+| `assets/characters/` | Ba bảng ảnh khách, cặp đôi, nhân viên v9 |
+| `assets/outfits/` | Ảnh áo dài và váy trắng cơ bản v9 |
+| `assets/story/` | Poster và tranh truyện chibi |
 | `typography.css` | Font chữ và cỡ chữ đọc truyện |
-| `progress.js` | Lưu, nhập và chuyển đổi tiến trình |
-| `fashion.js`, `fashion-preview.js` | Phối đồ, chấm điểm và xem trang phục |
-| `assets/story/poster-v8.png` | Poster mở đầu mới |
-| `assets/story/intro-chibi-v8.png` | Bảng 6 tranh mở đầu |
-| `assets/story/chapters-chibi-v8.png` | Bảng 3 tranh chương |
-| `COT_TRUYEN_MAY_HONG_v8.txt` | Toàn bộ cốt truyện để đọc/chỉnh sửa ngoài game |
-| `KIEM_TRA_v8.txt` | Kết quả và giới hạn kiểm tra |
-| `manifest.json` | Phiên bản, danh sách tệp và mã kiểm tra SHA-256 |
+| `COT_TRUYEN_MAY_HONG_v9.txt` | Nội dung truyện để đọc/chỉnh ngoài game |
+| `KIEM_TRA_v9.txt` | Kết quả kiểm tra và giới hạn xác minh |
+| `manifest.json` | Danh sách tệp, kích thước và SHA-256 |
 
-Ảnh và tài nguyên đều dùng đường dẫn tương đối, phù hợp với URL GitHub Pages có tên repository ở phía sau tên miền. Các tệp CSS/JS có mã phiên bản `?v=8` để trình duyệt lấy bản cập nhật; ảnh mới có tên riêng chứa `v8`.
+Ảnh PNG gốc được giữ nguyên byte. Game chọn vùng cần vẽ lúc chạy; mặt của người mẫu cung cấp váy không được dùng thay mặt khách.
 
-## Chạy thử trên máy tính
+## Nếu bản mới chưa hiện hoặc thiếu ảnh
 
-Mở `index.html` trực tiếp bằng trình duyệt, hoặc tại thư mục đã giải nén chạy:
+- Kiểm tra đúng nhánh/thư mục trong Settings → Pages và lần triển khai mới nhất trong Actions.
+- Bản ba tệp: kiểm tra đủ hai tệp JS cùng gói và đúng tên. Thông báo thiếu gói dữ liệu trên màn đầu cho biết tệp cần tải lại.
+- Bản mã nguồn: kiểm tra đã tải đủ `assets/`, `vendor/` và các tệp JavaScript.
+- Tải lại trang hoặc mở tab mới. Tránh xóa dữ liệu trang khi chưa xuất bản lưu.
 
-```sh
-python -m http.server 8000
-```
+## Kiểm tra và tài liệu GitHub
 
-Sau đó mở `http://localhost:8000`. Lệnh này chỉ phục vụ xem trước trên máy; GitHub Pages không cần Python để chạy game. Trên điện thoại, dùng URL Pages sau khi triển khai.
+Chi tiết kết quả nằm trong `KIEM_TRA_v9.txt`. Logic được kiểm tra tự động, phần ghép nhân vật được kết xuất bằng Canvas để kiểm tra ảnh và vùng khuôn mặt. Chưa xác minh thao tác/bố cục trên điện thoại hoặc trình duyệt thật trong môi trường đóng gói.
 
-## Nếu vẫn hiện giao diện cũ
+Tài liệu GitHub đã đối chiếu ngày 04/12/2026:
 
-- Kiểm tra bạn đã cập nhật đúng nhánh và thư mục Pages đang xuất bản.
-- Kiểm tra lần triển khai gần nhất trong tab **Actions** đã hoàn tất.
-- Tải lại trang; nếu cần, thử mở trong tab mới. Tránh xóa dữ liệu trang khi chưa xuất bản lưu.
-- Nếu thiếu ảnh, kiểm tra đã tải đủ `assets/story/` và giữ nguyên chữ hoa/chữ thường của tên tệp.
-- Nếu màn hình trắng, kiểm tra đã tải đủ các tệp `.js`, không chỉ `index.html`.
-
-## Kiểm tra và tài liệu nền
-
-Kết quả kiểm thử cụ thể nằm trong `KIEM_TRA_v8.txt`. Kiểm thử tự động kiểm tra logic, thao tác DOM, bản lưu, đường dẫn và vùng hiển thị ảnh. Bố cục trên điện thoại thật chưa được xác minh trực tiếp trong môi trường tạo gói.
-
-Hướng dẫn Pages được đối chiếu với tài liệu GitHub ngày 04/12/2026:
-
-- [Configuring a publishing source](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
-- [Creating a GitHub Pages site](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site)
+- https://docs.github.com/en/repositories/working-with-files/managing-files/adding-a-file-to-a-repository
+- https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site

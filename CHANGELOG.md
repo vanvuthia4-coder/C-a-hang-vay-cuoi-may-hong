@@ -1,5 +1,17 @@
 # Lịch sử cập nhật
 
+## v9.0.0 — 04/12/2026
+
+- Ghép bảng ảnh chibi mới cho khách lẻ, cặp đôi và nhân viên/người mẫu.
+- Dùng riêng phần đầu gốc của từng khách khi thử đồ; đổi váy hoặc bục tham khảo không đổi mặt/tóc, người đi cùng trong cặp đôi được giữ nguyên.
+- Thêm váy trắng cơ bản 1 sao và ba áo dài cưới Việt Nam; ảnh chọn váy hiển thị vùng trang phục.
+- Chuyển ô tóc sang phụ kiện tóc, giữ mã/giá/điểm của đồ cũ và vẽ phụ kiện trên tóc gốc.
+- Áp dụng một lượt tư vấn thử đồ trong mỗi bốn lượt khách mới; ba lượt còn lại chọn bộ trưng bày phù hợp và đến quầy, không đi qua phòng thử.
+- Giữ quy tắc hợp gu/ngân sách, thời điểm thanh toán và chống ghi nhận đơn hai lần.
+- Lưu bộ đếm chu kỳ và danh tính khách trong album; schema 7 đọc được bản lưu 4/5/6.
+- Giữ poster, 15 cảnh truyện, Times New Roman ưu tiên và Liberation Serif dự phòng.
+- Bổ sung gói ba tệp có ảnh/font nhúng, thuận tiện tải lên GitHub bằng điện thoại; đồng thời có gói mã nguồn thư mục để chỉnh sửa.
+
 ## v8.0.0 — 04/12/2026
 
 - Tích hợp poster mở đầu chibi đã được vẽ cho Mây Hồng vào màn vào game và màn mở cửa tiệm.
